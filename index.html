@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>羽球爭霸</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="羽球爭霸"><meta name="theme-color" content="#0b1a2c">
+<title>羽球爭霸</title><link rel="icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="羽球爭霸"><meta name="theme-color" content="#0b1a2c">
 <meta name="claude:search" content="遊戲化的週一羽球團 App：可以玩俯視角的羽球雙打賽，自己控制一人，隊友與對手由電腦操控，每位球員有移動、接球範圍、球速、落點、深度、穩定度、跑位等能力值，跑錯位撞到隊友會讓隊友暫時變弱。另有勝場排行、球員卡等級徽章，帳本頁記臨打、請假、存放與季末結算。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&family=Yuji+Boku&display=swap" rel="stylesheet">
@@ -290,7 +290,7 @@ ul.rules{padding-left:20px;margin:0}ul.rules li{margin:4px 0}
     <p class="note">一行一人：暱稱 全名 季租金額，例如「白 小白 4650」</p>
     <textarea id="members" rows="6"></textarea>
     <div class="g2">
-      <div><label for="court">場地費（一次性）</label><input id="court" type="number" inputmode="numeric"></div>
+      <div><label for="courtfee">場地費（一次性）</label><input id="courtfee" type="number" inputmode="numeric"></div>
       <div><label for="acct">收款帳戶</label><input id="acct"></div>
     </div>
     <label for="startbal">季初存放（上季帶入）</label><input id="startbal" placeholder="全0 辰1 胖1">
@@ -502,7 +502,7 @@ function renderSetup(){
   const s=S();if(!s)return;
   if(document.activeElement&&document.activeElement.closest('#t-setup'))return;
   $('#members').value=(s.members||[]).map(m=>`${m.n} ${m.full||m.n} ${m.fee}`).join('\n');
-  $('#court').value=s.court||'';$('#acct').value=s.account||'';$('#startbal').value=balStr(s.startBal);$('#courtnote').value=s.courtNote||'';
+  $('#courtfee').value=s.court||'';$('#acct').value=s.account||'';$('#startbal').value=balStr(s.startBal);$('#courtnote').value=s.courtNote||'';
 }
 function hcalc(){const v=(+$('#hb').value||0)*BEFORE+(+$('#ha').value||0)*AFTER;$('#hcalc').innerHTML=`加租費 <b>${fmt(v)}</b>`}
 $('#hb').oninput=hcalc;$('#ha').oninput=hcalc;hcalc();
@@ -912,7 +912,7 @@ $('#cmdgo').onclick=()=>{
 $('#savesetup').onclick=async()=>{
   const s=structuredClone(S());
   s.members=$('#members').value.split('\n').map(l=>l.trim().split(/\s+/)).filter(a=>a[0]).map(a=>({n:a[0],full:a.length>2?a[1]:a[0],fee:+a[a.length-1]||0}));
-  s.court=+$('#court').value||0;s.account=$('#acct').value.trim();s.startBal=parseBal($('#startbal').value);s.courtNote=$('#courtnote').value.trim();
+  s.court=+$('#courtfee').value||0;s.account=$('#acct').value.trim();s.startBal=parseBal($('#startbal').value);s.courtNote=$('#courtnote').value.trim();
   if(await save(s)){$('#savesetup').textContent='已儲存';setTimeout(()=>$('#savesetup').textContent='儲存設定',1500)}
 };
 

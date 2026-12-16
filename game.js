@@ -186,7 +186,7 @@ html:has(#dbl),body:has(#dbl){overscroll-behavior:none;overflow:hidden}
 #dbl .joyz{background:radial-gradient(circle at 84px calc(100% - 84px),rgba(255,255,255,.10),rgba(255,255,255,.03) 150px,rgba(255,255,255,0) 152px)}
 #dbl .jz{position:absolute;left:62px;bottom:178px;font-size:11px;font-weight:700;opacity:.6;pointer-events:none;letter-spacing:1px}
 #dbl .tut{position:absolute;left:50%;top:52px;transform:translateX(-50%);background:#ffd166;color:#14181f;font-weight:800;font-size:22px;padding:8px 16px;border-radius:12px;z-index:4;max-width:80%;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.35);pointer-events:none}
-#dbl .nett{position:absolute;left:150px;top:10px;font-size:11px;background:rgba(60,207,142,.85);color:#06281b;border-radius:6px;padding:3px 7px;font-weight:800;z-index:4}
+#dbl .nett{position:absolute;left:calc(max(10px,env(safe-area-inset-left)) + 200px);top:14px;font-size:11px;background:rgba(60,207,142,.85);color:#06281b;border-radius:6px;padding:3px 7px;font-weight:800;z-index:4}
 #dbl .jk{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 2px 8px rgba(0,0,0,.35)}
 #dbl .jh{position:absolute;left:22px;bottom:20px;font-size:12px;opacity:.75;pointer-events:none}
 #dbl .sks{position:absolute;right:0;bottom:0;width:230px;height:200px;z-index:3;pointer-events:none}
