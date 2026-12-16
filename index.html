@@ -243,7 +243,7 @@ ul.rules{padding-left:20px;margin:0}ul.rules li{margin:4px 0}
       <div class="rwtop" id="rwtop"></div>
       <div class="dq" id="rwq"></div>
       <p class="note" id="rwtip" style="margin:4px 0 0"></p>
-      <div class="btns"><button class="pri" id="rwshop" style="flex:1">🛒 商店</button><button id="rwbuy">🎁 100</button><button id="rwttl">換稱號</button></div>
+      <div class="btns"><button class="pri" id="rwshop" style="flex:1">🛒 商店</button><button id="rwbuy" style="display:none">🎁 100</button><button id="rwttl">換稱號</button></div>
     </div>
     <div class="card" id="lobby">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">好友連線</h2><span class="note" id="lb-st">最多 4 人，空位由電腦補</span></div>
@@ -626,13 +626,13 @@ async function rateGame(ns,me,hum,r){
     const vs={...(prev.vs||{})};for(const i of opp)if(hum[i]){const k=ns[i],v=vs[k]||{w:0,l:0};vs[k]={w:(+v.w||0)+(r.win?1:0),l:(+v.l||0)+(r.win?0:1)}}out.vs=vs;
     const t0=tierOf(o.r),t1=tierOf(nr);msg=`積分 ${nr}（${d>=0?'+':''}${d}）・${t1[1]}${t0!==t1?(nr>o.r?'　升段！':'　掉段'):''}`;
   }else msg=r.win?'練習賽勝場 +1（跟真人對打才算積分）':'練習賽（跟真人對打才算積分）';
-  const RW=applyReward(name,out,r);out.rw=RW.rw;
+  const c0=rwOf(name).coins,RW=applyReward(name,out,r);out.rw=RW.rw;msg+=`　🪙+${RW.rw.coins-c0}`;
   try{Doubles.note(msg)}catch{}
   if(r.win)confetti(60);
   scores[name]=out;saveGuest();
   if(db){try{await db.doc('scores/'+kid(name)).set(out)}catch(e){status('戰績沒存到：'+(e&&e.message||e))}}
   const lose=!r.win&&r.pts[1]-r.pts[0]<=2?`只差 ${r.pts[1]-r.pts[0]} 分！再一場就扳回來`:'';
-  setTimeout(()=>showChests(RW.chests,RW.log,lose||(r.win&&RW.rw.ws>=2?`${RW.rw.ws} 連勝中，下一場繼續`:'')),700);renderRw()
+  renderRw() // 寶箱彈窗已取消（金幣直接入帳）
 }
 // ===== 獎勵系統：隨機寶箱、每日任務、連續天數、連勝 =====
 const RAR=[['普通','#c9ced6','📦',10],['稀有','#3d8bfd','🎁',30],['史詩','#a259ff','💎',80],['傳說','#ffb400','👑',200]];
