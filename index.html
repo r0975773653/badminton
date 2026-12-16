@@ -801,7 +801,7 @@ $('#ce-save').onclick=async()=>{if(!db){status('資料庫連不上');return}
   {const {full,img,arm,pv,sw,hd,shaft,fb,gp,lg,tor,lgL,lgR,...lk}=ce.look;ce.look=lk}
   await db.doc('players/'+kid(ce.n)).set({n:ce.n,look:ce.look,stats:ce.stats,kit:ce.kit,taunts:ce.taunts,sads:ce.sads,at:today()});looks[ce.n]={n:ce.n,look:ce.look,stats:ce.stats,kit:ce.kit,taunts:ce.taunts,sads:ce.sads};closeChar();confetti(30);renderCards();renderDStats();drawCourt()}catch(e){status('角色沒存到：'+(e&&e.message||e))}};
 $('#gtut').onclick=()=>{if(!window.Doubles)return;if(ME_NICK)$('#d0').value=ME_NICK;$('#drand').click();const ns=[0,1,2,3].map(i=>$('#d'+i).value);const ok=new Set(ns).size===4?ns:pool().slice(0,4);Doubles.start({tutorial:true,diff:0,onTut:()=>{try{localStorage.setItem('bd-tut','1')}catch{}},onEnd:r=>{rateGame(ok,0,[1,0,0,0],r)},players:ok.map(n=>({n,lv:lvOf(n),look:lookOf(n),st:statOf(n),eq:eqOf(n),kit:kitOf(n)}))})};
-$('#gstart').onclick=()=>{{let t=null;try{t=localStorage.getItem('bd-tut')}catch{}if(!t){$('#gtut').click();return}}
+$('#gstart').onclick=()=>{
   if(!window.Doubles){status('遊戲載入中，請稍候');return}
   if(ME_NICK){fillSel(pool(),false);$('#d0').value=ME_NICK;$('#d1').value=SEL.mate;$('#d2').value=SEL.o1;$('#d3').value=SEL.o2}
   const ns=ME_NICK?[ME_NICK,SEL.mate,SEL.o1,SEL.o2]:[0,1,2,3].map(i=>$('#d'+i).value);
