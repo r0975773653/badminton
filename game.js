@@ -150,7 +150,15 @@ const ULTS={
   freeze:{n:'時空凍結',c:'#7fe3ff',d:'對手全員凍結 2.5 秒'},
   guard:{n:'千手守護',c:'#ffb400',d:'接下來 3 次漏接自動救回，全隊衝刺'},
   meteor:{n:'流星雨',c:'#ff7a3c',d:'下一球化成 7 顆流星，只有一顆是真的'},
-  tornado:{n:'龍捲風',c:'#5be7c4',d:'把對手捲到底線角落，下一球走弧線'}};
+  tornado:{n:'龍捲風',c:'#5be7c4',d:'把對手捲到底線角落，下一球走弧線'},
+  blackhole:{n:'黑洞',c:'#5a3dff',d:'把對手吸到網前中央並定住 1 秒'},
+  giant:{n:'巨人降臨',c:'#ff9f1c',d:'全隊 6 秒接球範圍加大'},
+  sleep:{n:'催眠曲',c:'#ff9ad5',d:'對手睡著 1.8 秒，醒來還會慢吞吞'},
+  quake:{n:'震天踏',c:'#c2884a',d:'地震！對手 3 秒變慢、接球範圍縮小'},
+  shadow:{n:'影分身',c:'#9aa7b8',d:'下一球隱形，再加 2 顆假球'},
+  wind:{n:'疾風',c:'#3ddc84',d:'全隊 4 秒衝刺，體力回滿'},
+  fire:{n:'火焰迴旋',c:'#ff4d2e',d:'下一球著火，又快又會轉彎'}};
+const ULT_OF={'全':'thunder','詹':'meteor','白':'freeze','芽':'storm','畢':'tornado','翁':'guard','丹':'blackhole','胖':'giant','璇':'sleep','綸':'quake','童':'shadow','鳩':'wind','謝':'fire'};
 const SKID=Object.keys(SKILLS),ULID=Object.keys(ULTS);
 const TAUNTS=['這球你接得到算我輸','網前是我的地盤','今天手感燙到不行','就這？','別眨眼，下一球更快','你的步伐在請假嗎','我還沒認真喔','這球送你當紀念','來啊，殺過來','季租的實力懂嗎','臨打也能打爆你','今晚球錢你出','等等看誰哭','球拍會說話','下一球讓你蹲下','先熱身而已',
 '你是來散步的嗎','這拍叫做教學','底線很遠吼','網子都替你緊張','我閉眼也能接','要不要我讓你兩分','這球有寫你的名字','腳步再快一點啦','你的殺球好溫柔','球速表都睡著了','看好了，只示範一次','這不是運氣是實力','你左邊空了喔','右邊也空了耶','站位像在排隊','這球你只能目送','打完記得去拉筋','不要眨眼，會錯過','我的球會轉彎你知道嗎','今天狀態百分百','你是不是在等公車','再來十球也一樣','亞獅龍都同情你','請收下這記吊球','我的隊友比你帥','比分會說明一切','一球定生死','這就是週一的實力','你剛剛是假動作嗎','騙不到我的啦','手感來了擋不住','記得幫我撿球','誰說我年紀大','輸的人買飲料'];
@@ -158,10 +166,10 @@ const SADS=['啊…我的球','剛剛那球不算啦','腳抽筋了','拍線好�
 function sadsFor(name,custom){if(custom&&custom.length)return custom.slice(0,6);const r=seed('sd:'+name),pool=SADS.slice(),o=[];for(let i=0;i<4;i++)o.push(pool.splice(Math.floor(r()*pool.length),1)[0]);return o}
 function tauntsFor(name,custom){if(custom&&custom.length)return custom.slice(0,6);const r=seed('tt:'+name),pool=TAUNTS.slice(),o=[];for(let i=0;i<4;i++)o.push(pool.splice(Math.floor(r()*pool.length),1)[0]);return o}
 function kitFor(name,custom){
-  if(custom&&custom.sk&&custom.sk.length===3&&ULTS[custom.ult])return{sk:custom.sk.slice(),ult:custom.ult};
+  if(custom&&custom.sk&&custom.sk.length===3&&ULTS[custom.ult])return{sk:custom.sk.slice(),ult:ULT_OF[name]||custom.ult};
   const r=seed('kit:'+name),pool=SKID.slice(),sk=[];
   for(let i=0;i<3;i++)sk.push(pool.splice(Math.floor(r()*pool.length),1)[0]);
-  return{sk,ult:ULID[Math.floor(r()*ULID.length)]}}
+  const ru=ULID[Math.floor(r()*ULID.length)];return{sk,ult:ULT_OF[name]||ru}}
 
 function css(){if(document.getElementById('dbl-css'))return;const st=document.createElement('style');st.id='dbl-css';st.textContent=`
 #dbl{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:100;background:#0b1a2c;color:#fff;font-family:Figtree,"PingFang TC","Noto Sans TC",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;overflow:hidden}
@@ -348,6 +356,8 @@ const X=(x,y)=>FLIP?G.ox+y*G.s:G.ox+(CL-y)*G.s,Y=(x,y)=>FLIP?G.oy+(CW-x)*G.s:G.o
 function say(t,d=1.2){S.msg=t;S.msgT=d}
 let tauntCd=0;
 // 自動嗆聲：得分、多拍時由球員自己喊（不需手點）
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function emo(p,e,d){const t=performance.now()/1000;p._emo={e,t0:t,until:t+d}}
 function autoTaunt(p,sad){const L=p&&(sad?p.sads:p.taunts);if(!L||!L.length||S.over||S.tut)return;if(!sad&&S.pl.some(q=>q.bub&&q.bub.t>1.2))return;p.bub={text:L[Math.floor(Math.random()*L.length)],t:2.2}}
 function taunt(p,reply){if(S.over)return;if(p.seat===ME){if(performance.now()<tauntCd)return;tauntCd=performance.now()+1200}
   p.bub={text:p.taunts[Math.floor(Math.random()*p.taunts.length)],t:2.2};
@@ -361,7 +371,7 @@ function cast(p,i){
   if(i!==3&&NOSK){if(p.human)smashArm(p);return false}
   if(S.over||S.pause||S.tut)return false;
   if(i===3){if(p.en<100){if(p.seat===ME)say('⏳',0.5);return false}
-    p.en=0;const u=p.kit.ult,A0=S.arm[p.team];if(['storm','thunder','meteor'].includes(u))A0.ult=u;if(u==='tornado')A0.curve=1;S.pause={t:1.7,dur:1.7,p,u};return true}
+    p.en=0;const u=p.kit.ult,A0=S.arm[p.team];if(['storm','thunder','meteor','shadow','fire'].includes(u))A0.ult=u;if(u==='tornado')A0.curve=1;S.pause={t:1.7,dur:1.7,p,u};return true}
   if(p.cd[i]>0)return false;const id=p.kit.sk[i],k=SKILLS[id];p.cd[i]=k.cd;
   const A=S.arm[p.team];
   if(k.k==='shot')A[id]=1;
@@ -384,6 +394,11 @@ function runUlt(p,u){
   if(u==='meteor'){for(let i=0;i<12;i++){const mx=rnd(0.5,CW-0.5),my=half(rnd(1,NET-1));fx('meteor',mx,my,{col:c,dur:0.9,delay:i*0.07});fx('shock',mx,my,{col:c,dur:0.6,delay:0.9+i*0.07,small:1})}S.shake=1.1}
   if(u==='tornado'){for(const f of foes(p)){const tx=Math.random()<.5?0.6:CW-0.6,ty=f.team===1?0.8:CL-0.8;f.x=tx;f.y=ty;f.tx=tx;f.ty=ty;f.frz=0.6}
     fx('twister',CW/2,half(NET/2),{col:c,dur:1.6});for(const f of foes(p))boom(f.x,f.y,c,0.7)}
+  if(u==='blackhole'){const fy=p.team===0?NET-1.2:NET+1.2;fx('vortex',CW/2,fy,{col:c,dur:1.6});foes(p).forEach((f,i)=>{f.x=f.tx=CW/2+(i?0.5:-0.5);f.y=f.ty=fy;f.vx=f.vy=0;f.frz=1;fx('swirl',f.x,f.y,{col:c,dur:1.2})});S.shake=0.7}
+  if(u==='giant'){for(const m of mates(p)){m.mag=6;fx('pillar',m.x,m.y,{col:c,dur:1.4});boom(m.x,m.y,c,0.8)}S.shake=1}
+  if(u==='sleep'){for(const f of foes(p)){f.frz=1.8;f.slow=3.5;fx('swirl',f.x,f.y,{col:c,dur:1.8})}for(let i=0;i<6;i++)fx('ghost',rnd(0.5,CW-0.5),half(rnd(1,NET-1)),{col:c,dur:1.2,delay:i*0.15})}
+  if(u==='quake'){for(const f of foes(p)){f.slow=3;f.weak=2.5;f.unst=0.6}for(let i=0;i<8;i++)fx('shock',rnd(0.4,CW-0.4),half(rnd(0.6,NET-0.6)),{col:c,dur:0.8,delay:i*0.08});S.shake=1.4}
+  if(u==='wind'){for(const m of mates(p)){m.dash=4;m.sta=100;fx('twister',m.x,m.y,{col:c,dur:1.1})}}
 }
 function resetPoint(){
   for(const p of S.pl){p.x=p.home.x;p.y=p.home.y;p.vx=p.vy=0;p.rec=0;p.unst=0;p.sta=Math.min(100,(p.sta??100)+35);p.pre=null;p.readDone=false;p.tx=p.x;p.ty=p.y;p.taker=false;p.chase=-1}
@@ -523,6 +538,8 @@ function shoot(h,q,serve,origin){
     if(A.ult==='storm'){opt.warp=1;opt.fakes=4;T=T0*1.1;opt.col='#a66bff'}
     if(A.ult==='thunder'){T=T0*0.45;opt.smash=1;opt.col='#ffe14d';opt.kind='雷霆重殺';opt.peak=1.2}
     if(A.ult==='meteor'){opt.fakes=6;opt.col='#ff7a3c'}
+    if(A.ult==='shadow'){opt.invis=1;opt.fakes=2;opt.col='#9aa7b8'}
+    if(A.ult==='fire'){T=T0*0.6;opt.curve=1;opt.smash=1;opt.col='#ff4d2e';opt.kind='火焰迴旋';opt.peak=1.6}
     if(Object.keys(A).length)fx('ring',o.x,o.y,{col:opt.col||'#fff'});
     S.arm[h.team]={};
     h.en=Math.min(100,h.en+(h.human?18:14));for(const m of mates(h))if(m!==h)m.en=Math.min(100,m.en+6);
@@ -728,7 +745,7 @@ function draw(now){
   {const sh0=S.sh,key=sh0?sh0.x0+','+sh0.y0+','+sh0.tx+','+sh0.ty:null;if(key!==S._sk){
     if(key){const sm=String(sh0.kind).includes('殺'),mine=sh0.recv!==ME_.team;snd(sm?'smash':S.perf===ME?'perfect':'hit');if(S._sk!=null&&!String(sh0.kind).startsWith('發')){const pf=S.perf>=0&&S.pl[S.perf]&&S.pl[S.perf].team===ME_.team;let hb=null,bd=1e9;for(const q of S.pl){const dd=Math.hypot(q.x-sh0.x0,q.y-sh0.y0);if(dd<bd){bd=dd;hb=q}}juice(sh0.x0,sh0.y0,sm?'smash':pf?'perf':'hit',sm?16:pf?12:6,now,hb&&hb.eq&&hb.eq.fx)}S._lt={x:sh0.tx,y:sh0.ty,sm};if(mine&&S._sk!=null)vib(sm?35:12);else if(sm)vib(25)}
     else if(S._sk)snd('land');S._sk=key}
-    {const tot=S.pts[0]+S.pts[1];if(S._pp==null)S._pp=tot;if(tot>S._pp){S._cel={t:now/1000,team:S.pts[0]>(S._p0||0)?0:1};const L=S._lt||{x:CW/2,y:NET};juice(L.x,L.y,'pt',18,now);if(L.sm&&S.flash<=0)S.flash=0.18}S._pp=tot;S._p0=S.pts[0]}}
+    {const tot=S.pts[0]+S.pts[1];if(S._pp==null)S._pp=tot;if(tot>S._pp){S._cel={t:now/1000,team:S.pts[0]>(S._p0||0)?0:1};for(const q of S.pl)emo(q,q.team===S._cel.team?pick(['😆','🤩','😎','🥳']):pick(['😭','😩','😫','😤']),1.6);const L=S._lt||{x:CW/2,y:NET};juice(L.x,L.y,'pt',18,now);if(L.sm&&S.flash<=0)S.flash=0.18}S._pp=tot;S._p0=S.pts[0]}}
   if(S.shake>0){const a=Math.min(1,S.shake)*0.16*s;ctx.translate(rnd(-a,a),rnd(-a,a))}
   drawCourt();
   for(const f of S.fx)if(f.type==='frost')drawFx(f);
@@ -744,7 +761,7 @@ function draw(now){
     ctx.strokeStyle=p.deb>0?'#ff6b63':p.team===0?'#fff':'#ffd166';ctx.lineWidth=(p.seat===ME?4:2.5)*G.dpr;ctx.beginPath();ctx.ellipse(cx,cy+r*1.0,r*1.05,r*0.38,0,0,7);ctx.stroke();
     {const tn=now/1000;if(p._lt!=null){const dt=Math.max(0.001,tn-p._lt),vx=(p.x-p._lx)/dt,v=Math.hypot(vx,(p.y-p._ly)/dt);p._v=(p._v||0)*0.8+v*0.2;p._vx=(p._vx||0)*0.8+vx*0.2}p._lt=tn;p._lx=p.x;p._ly=p.y;
      const sm=p.flash>0&&S.sh&&S.sh.by===p&&String(S.sh.kind||'').includes('殺');
-     if(p.flash>(p._pf||0)+0.05){p._ht=tn;p._hk=sm?'s':(p.rec>=0.45?'w':'n')}p._pf=p.flash;
+     if(p.flash>(p._pf||0)+0.05){p._ht=tn;p._hk=sm?'s':(p.rec>=0.45?'w':'n');const ee=sm?'😤':p.rec>=0.7?'😱':S.perf===p.seat?'😎':null;if(ee)emo(p,ee,0.9)}p._pf=p.flash;
      {const scx=cx/s,dtt=Math.max(0.001,tn-(p._st||tn-0.016));if(p._sx!=null){const v=(scx-p._sx)/dtt;p._svx=(p._svx||0)*0.8+v*0.2}p._sx=scx;p._st=tn}
      const sh2=S.sh,inc=sh2&&sh2.recv===p.team&&!S.over,cel=S._cel&&tn-S._cel.t<1.1?(S._cel.team===p.team?1:-1)*((tn-S._cel.t)/1.1):0;
      paint(ctx,p.look,cx,cy,r*(p.flash>0&&!(p.look&&p.look.full)?1.12:1),{rig:1,swing:p.flash>0,sw:p.flash>0?1-p.flash/0.25:0,sp:p._v||0,lean:Math.sign(p._vx||0),smash:sm,flip:p.team===1,seed:p.seat*1.7,
@@ -752,6 +769,7 @@ function draw(now){
     if(p.plan&&p.plan.vis&&p.team!==ME_.team){const ax=X(p.plan.sx,p.plan.sy),ay=Y(p.plan.sx,p.plan.sy),pulse=0.5+0.5*Math.sin(now/90);ctx.save();ctx.strokeStyle=`rgba(255,107,99,${0.5+0.4*pulse})`;ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=2.5*G.dpr;ctx.setLineDash([7*G.dpr,5*G.dpr]);ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(ax,ay);ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.arc(ax,ay,0.22*s,0,7);ctx.stroke();ctx.font=`800 ${Math.round(0.26*s)}px Figtree,"PingFang TC",sans-serif`;ctx.textAlign='center';ctx.fillText('瞄準？',ax,ay-0.38*s);ctx.restore()}
     if(p.frz>0){ctx.fillStyle='rgba(127,227,255,.4)';ctx.beginPath();ctx.arc(cx,cy,r*1.2,0,7);ctx.fill()}
     ctx.fillStyle=p.team===0?'#fff':'#ffd166';ctx.font=`${Math.round(r*0.62)}px "Yuji Boku","PingFang TC",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(p.name,cx,cy+r*1.85);
+    {const now2=now/1000,E=p._emo&&p._emo.until>now2?p._emo.e:p.frz>0?'😵':p.slow>0?'🥴':(p.sta!=null&&p.sta<20)?'🥵':null;if(E){const k=p._emo&&p._emo.until>now2?Math.min(1,(now2-p._emo.t0)/0.15):1,sz=r*1.25*(0.6+0.4*k)*(1+0.06*Math.sin(now2*8)),sd=p.team===1?-1:1;ctx.font=`${Math.round(sz)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(E,cx+sd*r*1.25,cy-r*3.3)}}
     // 能量條
     {const f=(p.sta??100)/100;ctx.fillStyle='rgba(0,0,0,.4)';ctx.fillRect(cx-r*0.7,cy+r*1.42,r*1.4,3*G.dpr);ctx.fillStyle=f>0.6?'#3ccf8e':f>0.3?'#ffd166':'#ff6b63';ctx.fillRect(cx-r*0.7,cy+r*1.42,r*1.4*f,3*G.dpr)}
     if(!NOSK){ctx.fillStyle='rgba(0,0,0,.4)';ctx.fillRect(cx-r*0.8,cy-r*1.25,r*1.6,4*G.dpr);ctx.fillStyle=p.en>=100?ULTS[p.kit.ult].c:'#fff';ctx.fillRect(cx-r*0.8,cy-r*1.25,r*1.6*p.en/100,4*G.dpr)}
@@ -785,6 +803,7 @@ function draw(now){
   if(S.msgT>0&&!S.pause){ctx.font=`800 ${Math.round(0.42*s)}px Figtree,"PingFang TC",sans-serif`;const w=ctx.measureText(S.msg).width+0.6*s;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(W/2-w/2,Y(CW/2,0)-0.4*s,w,0.8*s);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(S.msg,W/2,Y(CW/2,0))}
   if(S.rally>=3&&!S.pause&&S.sh){if(S._rc!==S.rally){S._rc=S.rally;S._rt=now}const k=Math.min(1,(now-S._rt)/180),sc=1+0.6*(1-k)*(1-k),r=S.rally,col=r>=15?'#ff4d3d':r>=10?'#ff8a3c':r>=6?'#ffd84d':'#ffffff';ctx.save();ctx.translate(W/2,G.oy+0.75*s);ctx.scale(sc,sc);ctx.globalAlpha=0.85;ctx.font=`900 ${Math.round((0.7+Math.min(r,20)*0.03)*s)}px Figtree,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=5*G.dpr;ctx.strokeStyle='rgba(0,0,0,.5)';const tx=(r>=10?'🔥':'')+r;ctx.strokeText(tx,0,0);ctx.fillStyle=col;ctx.fillText(tx,0,0);ctx.restore()}
   if(S.pause){ // 大絕演出
+    if(S._pz!==S.pause){S._pz=S.pause;const cp=S.pause.p;if(cp)for(const q of S.pl)emo(q,q===cp?'😈':q.team===cp.team?'😏':'😨',2.6)}
     const P=S.pause,k=1-P.t/P.dur,u=ULTS[P.u],c=u.c;
     ctx.fillStyle=`rgba(5,8,20,${Math.min(0.75,k*3)})`;ctx.fillRect(0,0,W,H);
     ctx.save();ctx.translate(W/2,H/2);

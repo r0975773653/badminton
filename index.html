@@ -319,8 +319,8 @@ ul.rules{padding-left:20px;margin:0}ul.rules li{margin:4px 0}
   <div id="ce-o" hidden></div>
   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><b>能力值</b><span id="ce-b" class="note"></span></div>
   <div id="ce-s"></div>
-  <div style="margin-top:14px"><b>技能組</b></div>
-  <div id="ce-k" class="g2"></div>
+  <div style="margin-top:14px"><b>大絕</b></div>
+  <div id="ce-u" class="note" style="font-size:15px"></div><div id="ce-k" class="g2" hidden></div>
   <label for="ce-t">嗆聲台詞（得分、多拍時喊；一行一句，最多 6 句）</label><textarea id="ce-t" rows="4"></textarea>
   <label for="ce-sad">不如意台詞（失分、輸球時喊；一行一句，最多 6 句）</label><textarea id="ce-sad" rows="4"></textarea>
   <p class="note">總點數上限 42（預設比 42 高的人以預設為上限），每升 3 級全部能力再 +1。</p>
@@ -582,7 +582,7 @@ $('#cards').addEventListener('click',e=>{const b=e.target.closest('[data-del]');
 const gradeSt=n=>grades[n]?Doubles.gradeStats(grades[n]):null;
 const budgetOf=n=>gradeSt(n)?Doubles.sumSt(gradeSt(n)):Math.max(42,Object.values(Doubles.baseStats(n)).reduce((a,b)=>a+b,0));
 function kitOf(n){return Doubles.kitFor(n,looks[n]&&looks[n].kit)}
-function kitText(n){const k=kitOf(n);return k.sk.map(id=>Doubles.SKILLS[id].n).join('・')+'｜大絕 '+Doubles.ULTS[k.ult].n}
+function kitText(n){const u=Doubles.ULTS[kitOf(n).ult];return '💥 '+u.n+'：'+u.d}
 // 有真人立繪的球員（檔名＝暱稱的 Unicode 碼，p/5168.png 全身、p/5168h.png 頭像）
 const PORTRAITS=new Map([['鳩',{sw:[0.3,-1.5],lg:[0.745,0.438,0.716],pv:[0.276,0.537]}],['謝',{sw:[0.3,-1.5],lg:[0.747,0.444,0.707],pv:[0.276,0.537]}],['童',{sw:[0.3,-1.5],lg:[0.73,0.445,0.702],pv:[0.28,0.525]}],['全',{sw:[0.3,-1.5],lg:[0.742,0.456,0.687],pv:[0.31,0.42]}],['白',{sw:[0.3,-1.5],lg:[0.723,0.472,0.733],pv:[0.31,0.47],hd:[0.2,0.12]}],['芽',{sw:[0.3,-1.5],lg:[0.7,0.454,0.696],pv:[0.25,0.48],hd:[0.21,0.1]}],['畢',{sw:[0.3,-1.5],lg:[0.738,0.432,0.687],pv:[0.26,0.49],hd:[0.21,0.11]}],['翁',{lg:[0.738,0.37,0.588],pv:[0.16,0.51],sw:[-1.1,0.7],hd:[0.84,0.22],shaft:[0.345,0.345,0.66,0.31]}],['丹',{lg:[0.697,0.364,0.569],pv:[0.13,0.44],sw:[-1.1,0.7],hd:[0.83,0.22],shaft:[0.38,0.33,0.625,0.265]}],['胖',{lg:[0.737,0.376,0.588],pv:[0.17,0.49],sw:[-1.1,0.7],hd:[0.835,0.275],shaft:[0.37,0.383,0.658,0.35]}],['璇',{lg:[0.702,0.395,0.695],pv:[0.11,0.225],sw:[0.3,-1.3],hd:[0.31,0.075]}],['綸',{lg:[0.733,0.366,0.58],pv:[0.16,0.52],sw:[-1.1,0.7],hd:[0.838,0.258],shaft:[0.361,0.357,0.642,0.32]}],['詹',{lg:[0.738,0.335,0.532],pv:[0.22,0.51],sw:[-1.1,0.7],hd:[0.82,0.24],shaft:[0.335,0.385,0.6,0.34]}]]);const pid=n=>[...n].map(ch=>ch.codePointAt(0).toString(16)).join('-');
 function lookOf(n){const l=(looks[n]&&looks[n].look)||Doubles.defaultLook(n);const P=PORTRAITS.get(n);return P?{...l,full:'p/'+pid(n)+'.png',img:'p/'+pid(n)+'h.png',arm:P.pv?'p/'+pid(n)+'a.png':undefined,pv:P.pv,sw:P.sw,hd:P.hd,shaft:P.shaft,fb:'p/'+pid(n)+'f.webp',gp:'p/'+pid(n)+'g.webp',lg:P.lg,tor:P.lg&&'p/'+pid(n)+'t.webp',lgL:P.lg&&'p/'+pid(n)+'l.webp',lgR:P.lg&&'p/'+pid(n)+'r.webp'}:l}
@@ -591,7 +591,7 @@ function openChar(n){
   ce={n,look:{...lookOf(n)},stats:{...statOf(n)},kit:kitOf(n),taunts:Doubles.tauntsFor(n,looks[n]&&looks[n].taunts),sads:Doubles.sadsFor(n,looks[n]&&looks[n].sads)};
   $('#ce-t').value=ce.taunts.join('\n');$('#ce-sad').value=ce.sads.join('\n');
   const L=Doubles.LOOK,sw=(k,arr,col)=>`<div class="opt"><span>${{skin:'膚色',hairc:'髮色',shirt:'球衣',hair:'髮型',acc:'配件',hand:'慣用手'}[k]}</span><div>${arr.map((v,i)=>col?`<button class="sw" data-k="${k}" data-v="${i}" style="background:${v}" aria-label="${k}${i}"></button>`:`<button class="ch" data-k="${k}" data-v="${i}">${v}</button>`).join('')}</div></div>`;
-  $('#ce-n').textContent=n;
+  $('#ce-n').textContent=n;$('#ce-u').textContent=kitText(n);
   $('#ce-o').innerHTML=sw('hair',L.hair)+sw('hairc',L.hairc,1)+sw('skin',L.skin,1)+sw('shirt',L.shirt,1)+sw('acc',L.acc)+sw('hand',L.hand);
   $('#ce-s').innerHTML=Doubles.STATS.map(([k,l])=>`<div class="sl"><label for="cs-${k}">${l}</label><input type="range" min="1" max="10" id="cs-${k}" data-s="${k}" value="${ce.stats[k]}"><b id="cv-${k}">${ce.stats[k]}</b></div>`).join('');
   const SKs=Object.entries(Doubles.SKILLS),ULs=Object.entries(Doubles.ULTS);
@@ -880,7 +880,7 @@ function renderCards(){renderGroup();
       <div><b>${esc(n)}</b>${ttlOf(n)}</div>
       ${window.Doubles?`<select class="gsel" data-gs="${esc(n)}" aria-label="${esc(n)} 等級"><option value="">等級未定</option>${Doubles.GRADE_ST.map((_,i)=>`<option value="${i+1}" ${grades[n]===i+1?'selected':''}>${i+1}級 ${tierOfG(i+1)[2]}</option>`).join('')}</select>`:''}
       ${scores[n]&&scores[n].games?`<div class="note">雙打 ${+scores[n].wins||0} 勝 / ${+scores[n].games} 場</div>`:''}
-      ${window.Doubles?`<div class="note">${(st2=>Doubles.STATS.map(([k,l])=>l+' '+st2[k]).join('・'))(statOf(n))}</div><div class="note"><b style="color:var(--ink)">技能</b> ${esc(kitText(n))}</div>`:''}
+      ${window.Doubles?`<div class="note">${(st2=>Doubles.STATS.map(([k,l])=>l+' '+st2[k]).join('・'))(statOf(n))}</div><div class="note"><b style="color:var(--ink)">大絕</b> ${esc(kitText(n))}</div>`:''}
       ${(rv=>rv?`<div class="note">宿敵 <b style="color:var(--ink)">${esc(rv[0])}</b>　${rv[1]} 勝 ${rv[2]} 敗${rv[2]>rv[1]?'，該討回來了':''}</div>`:'')(rivalOf(n))}
       <div style="display:flex;gap:6px;margin-top:8px"><button class="sm" data-char="${esc(n)}">編輯</button><button class="sm del" data-del="${esc(n)}">刪除</button></div>
       ${bd.length?`<div>${bd.map(([t,c])=>`<span class="badge" style="border-color:${c};color:${c}">${t}</span>`).join('')}</div>`:''}
