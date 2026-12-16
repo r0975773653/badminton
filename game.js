@@ -193,6 +193,7 @@ function css(){if(document.getElementById('dbl-css'))return;const st=document.cr
 #dbl .pk{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,255,255,.85)}
 #dbl .ph{position:absolute;right:12px;bottom:8px;font-size:11px;opacity:.7;pointer-events:none;text-align:right;max-width:260px}
 #dbl .smb{position:absolute;left:50%;bottom:16px;width:74px;height:74px;margin-left:-37px;border-radius:50%;border:3px solid #ff5a4f;background:rgba(8,16,40,.6);color:#fff;font-weight:900;font-size:15px;z-index:3;touch-action:none;padding:0;font-family:inherit}
+#dbl .ulb{position:absolute;right:14px;bottom:14px;width:78px;height:78px;border-radius:50%;border:3px solid #a66bff;background:radial-gradient(circle,#3a1d6e,#120a26);color:#fff;font-weight:900;font-size:30px;z-index:5;touch-action:none;padding:0;font-family:inherit;overflow:hidden}#dbl .ulb::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(transparent calc(var(--p,0)*1turn),rgba(0,0,0,.72) 0)}#dbl .ulb.rdy{border-color:#ffd84d;box-shadow:0 0 0 5px rgba(255,216,77,.45),0 0 26px #ffb400;animation:ulp .6s infinite alternate}@keyframes ulp{to{transform:scale(1.08)}}
 #dbl .smb::after{content:"";position:absolute;inset:-3px;border-radius:50%;background:conic-gradient(rgba(0,0,0,.7) calc(var(--p,0)*1turn),transparent 0)}
 #dbl .smb em{position:relative;z-index:1;font-style:normal;font-size:13px;line-height:1.1}#dbl .smb.rdy{box-shadow:0 0 0 6px rgba(255,90,79,.5),0 0 22px #ff5a4f;animation:smp .5s infinite alternate}#dbl .smb.off{opacity:.35}@keyframes smp{to{transform:scale(1.08)}}#dbl .smb.arm{background:#ff5a4f;color:#14181f}
 #dbl .swb{position:absolute;right:14px;bottom:14px;width:100px;height:100px;border-radius:50%;border:4px solid #fff;background:rgba(255,255,255,.18);color:#fff;font:900 20px inherit;font-family:inherit;z-index:3;touch-action:none;padding:0;box-shadow:0 0 0 0 rgba(255,255,255,.6)}
@@ -241,7 +242,7 @@ function start(cfg){
   <button class="q" id="dbl-q" aria-label="回大廳" style="background:#ff2d2d;font-size:15px;padding:8px 12px">← 大廳</button><button class="q" id="dbl-snd" style="left:104px" aria-label="音效">${AU.on?'🔊':'🔇'}</button>${MODE!=='solo'?'<div class="nett" id="dbl-net">連線對戰</div>':''}${cfg.tutorial?'<div class="tut" id="dbl-tut"></div>':''}
   <div class="joyz"><div class="jb"><div class="jk"></div></div>${cfg.tutorial?'<div class="jh" style="font-size:22px">👆 移動</div>':''}</div>
   <div class="pad">${cfg.tutorial?'<div class="ph" style="font-size:22px;opacity:.85">👆 點對面打球</div>':''}</div>
-  <button class="tt" id="dbl-tt" aria-label="嗆聲" hidden>嗆聲</button>
+  <button class="tt" id="dbl-tt" aria-label="嗆聲" hidden>嗆聲</button>${cfg.tutorial?'':'<button class="ulb" id="dbl-ult" aria-label="大絕">💥</button>'}
   <div class="end"><div><span id="dbl-r"></span><b id="dbl-f"></b><span id="dbl-n" style="font-size:14px;color:#5b6472"></span><span id="dbl-q" style="font-size:15px;color:#14181f;font-weight:700"></span><br>${MODE==='solo'?'<button id="dbl-again" style="font-size:20px">▶ 再一場</button>':''}<button id="dbl-x" style="background:#5b6472">← 回大廳</button></div></div>`;
   try{if(matchMedia('(pointer:coarse)').matches){const de=document.documentElement;
     if(de.requestFullscreen&&!document.fullscreenElement){de.requestFullscreen({navigationUI:'hide'}).then(()=>{if(screen.orientation&&screen.orientation.lock)return screen.orientation.lock('landscape')}).catch(()=>{}).finally(()=>setTimeout(()=>{try{fit()}catch{}},300))}
@@ -255,6 +256,7 @@ function start(cfg){
   const quit=()=>{try{WL&&WL.release();WL=null;if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{})}catch{}cancelAnimationFrame(raf);removeEventListener('resize',fit);removeEventListener('keydown',kd);removeEventListener('keyup',ku);ov.remove();S.over=true;try{cfg.onQuit&&cfg.onQuit()}catch{}};
   addEventListener('keydown',kd);addEventListener('keyup',ku);
   ov.querySelector('#dbl-q').onclick=quit;
+  {const ub=ov.querySelector('#dbl-ult');if(ub)ub.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();act(3)})}
   ov.querySelector('#dbl-snd').onclick=e=>{AU.on=!AU.on;try{localStorage.setItem('bd-snd',AU.on?'1':'0')}catch{}e.target.textContent=AU.on?'🔊':'🔇';if(AU.on)snd('hit')};ov.querySelector('#dbl-x').onclick=quit;
   const ag=ov.querySelector('#dbl-again');if(ag)ag.onclick=()=>{quit();start(cfg.tutorial?{...cfg,tutorial:false}:cfg)};
   // 搖桿：常駐顯示，按下時移到手指位置
@@ -343,12 +345,13 @@ function taunt(p,reply){if(S.over)return;if(p.seat===ME){if(performance.now()<ta
   if(reply&&Math.random()<0.6){const f=foes(p)[Math.floor(Math.random()*2)];setTimeout(()=>{if(S&&!S.over)taunt(f,false)},900)}}
 function fx(type,x,y,o={}){S.fx.push({type,x,y,t:0,dur:o.dur||0.6,col:o.col||'#fff',...o})}
 const foes=p=>S.pl.filter(q=>q.team!==p.team),mates=p=>S.pl.filter(q=>q.team===p.team);
+const ULT_CD=30; // 大絕冷卻秒數
 const NOSK=true; // 技能暫停：只留殺球
 function smashArm(p){if(S.over||p.smArm)return;if(!(S.sh&&S.sh.chance&&S.sh.recv===p.team)){if(p.seat===ME)say('等 🔴',0.6);return}p.smArm=true;fx('ring',p.x,p.y,{col:'#ff5a4f'});if(p.seat===ME)say('🔴',0.5)}
 function cast(p,i){
-  if(NOSK){if(p.human)smashArm(p);return false}
-  if(S.over||S.pause)return false;
-  if(i===3){if(p.en<100){if(p.seat===ME)say('大絕能量不足',0.6);return false}
+  if(i!==3&&NOSK){if(p.human)smashArm(p);return false}
+  if(S.over||S.pause||S.tut)return false;
+  if(i===3){if(p.en<100){if(p.seat===ME)say('⏳',0.5);return false}
     p.en=0;const u=p.kit.ult,A0=S.arm[p.team];if(['storm','thunder','meteor'].includes(u))A0.ult=u;if(u==='tornado')A0.curve=1;S.pause={t:1.7,dur:1.7,p,u};return true}
   if(p.cd[i]>0)return false;const id=p.kit.sk[i],k=SKILLS[id];p.cd[i]=k.cd;
   const A=S.arm[p.team];
@@ -427,8 +430,9 @@ function launch(h,o,tx,ty,T,opt){
   if(z&&ais.length&&Math.random()<0.35+0.05*ais[0].st.pos){S.pred[recv]=z;const pt=zonePt(z,recv),g=ais.sort((a,b)=>dist(a,pt)-dist(b,pt))[0];g.tx=pt.x;g.ty=pt.y+(h.team===0?0.3:-0.3)}
 }
 function aiSkills(p){ // 電腦在擊球時隨機放技能
-  if(p.human||NOSK)return;
-  if(p.en>=100&&Math.random()<0.6){cast(p,3);return}
+  if(p.human)return;
+  if(p.en>=100&&Math.random()<[0.15,0.3,0.5][DIFF]){cast(p,3);return}
+  if(NOSK)return;
   if(Math.random()<0.3){const i=Math.floor(Math.random()*3);cast(p,i)}
 }
 function srvCorners(h){const dir=h.team===0?-1:1,R=h.x<CW/2,xs=R?[CW/2+0.35,CW-0.8]:[CW/2-0.35,0.8],ds=[SHORT+0.35,NET-0.76-0.35];
@@ -547,7 +551,7 @@ function step(dt){
   S.pl[ME].inp=localVec();
   for(const p of S.pl){
     for(const k of['deb','flash','dash','frz','slow','mag','weak'])if(p[k]>0)p[k]-=dt;if(p.bub&&(p.bub.t-=dt)<=0)p.bub=null;
-    for(let i=0;i<3;i++)if(p.cd[i]>0)p.cd[i]-=dt;p.en=Math.min(100,p.en+2*dt);
+    for(let i=0;i<3;i++)if(p.cd[i]>0)p.cd[i]-=dt;p.en=Math.min(100,p.en+100/ULT_CD*dt);
     if(!NOSK&&!p.human&&S.sh&&(p.aiT-=dt)<0){p.aiT=rnd(3,6);const i=Math.floor(Math.random()*3),id=p.kit.sk[i];if(SKILLS[id].k!=='shot'&&Math.random()<0.5)cast(p,i)}
     const e=eff(p);
     if(p.human){if(p.whiff>0)p.whiff-=dt;if(p.hold){p.holdT+=dt;if((p.zt+=dt)>0.2){p.zt=0;p.zOld=p.zCur;p.zCur=(a=>zoneOf(a.tx,a.ty))(aimPt(p))}}else{p.zt=0;p.readDone=false;if(p.rel<=0){p.zOld=p.zCur=null}}
@@ -711,6 +715,7 @@ function drawJuice(now,s){LFX=LFX.filter(f=>(now-f.t0)/1000<f.dur);for(const f o
   ctx.restore()}}
 function draw(now){
   const W=G.W,H=G.H,s=G.s,ME_=S.pl[ME];ctx.clearRect(0,0,W,H);ctx.save();
+  {const ub=S._ub||(S._ub=ov.querySelector('#dbl-ult'));if(ub){const e=Math.max(0,Math.min(100,ME_.en||0))/100;if(S._ue!==e){S._ue=e;ub.style.setProperty('--p',e.toFixed(3));ub.classList.toggle('rdy',e>=1)}}}
   {const sh0=S.sh,key=sh0?sh0.x0+','+sh0.y0+','+sh0.tx+','+sh0.ty:null;if(key!==S._sk){
     if(key){const sm=String(sh0.kind).includes('殺'),mine=sh0.recv!==ME_.team;snd(sm?'smash':S.perf===ME?'perfect':'hit');if(S._sk!=null&&!String(sh0.kind).startsWith('發')){const pf=S.perf>=0&&S.pl[S.perf]&&S.pl[S.perf].team===ME_.team;let hb=null,bd=1e9;for(const q of S.pl){const dd=Math.hypot(q.x-sh0.x0,q.y-sh0.y0);if(dd<bd){bd=dd;hb=q}}juice(sh0.x0,sh0.y0,sm?'smash':pf?'perf':'hit',sm?16:pf?12:6,now,hb&&hb.eq&&hb.eq.fx)}S._lt={x:sh0.tx,y:sh0.ty,sm};if(mine&&S._sk!=null)vib(sm?35:12);else if(sm)vib(25)}
     else if(S._sk)snd('land');S._sk=key}
