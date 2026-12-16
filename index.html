@@ -27,7 +27,7 @@ header>.wrap{position:relative}
 .brand .logo{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:24px;color:#fff;background:linear-gradient(160deg,#ffe07a,#ffb400 55%,#e07b00);box-shadow:0 3px 0 #a85a00,0 6px 14px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.7);transform:rotate(-8deg)}
 .brand .logo .ic{filter:drop-shadow(0 1px 0 rgba(120,60,0,.6))}
 .brand h1{font-size:24px;font-weight:900;letter-spacing:3px;line-height:1.1;background:linear-gradient(180deg,#fff 30%,#ffe9a8);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(0,20,90,.45))}
-.brand small{display:block;font-size:10px;letter-spacing:3.5px;font-weight:800;color:rgba(255,255,255,.7);margin-top:2px}
+.brand small{display:block;font-size:10px;letter-spacing:1.5px;font-weight:800;color:rgba(255,255,255,.7);margin-top:2px}
 .seabar{display:flex;align-items:center;gap:10px;margin:2px 0 12px}.seabar span{font-weight:800;color:var(--sub,#5b6472);font-size:14px}
 .seabar select{flex:none;border:1.5px solid var(--line,#dde2ea);background:var(--card,#fff);color:var(--ink);border-radius:999px;padding:6px 14px;min-height:40px;font-weight:800}
 .big{font-size:36px;font-weight:800;line-height:1.05;margin:12px 0 2px}
@@ -221,7 +221,7 @@ ul.rules{padding-left:20px;margin:0}ul.rules li{margin:4px 0}
 </head>
 <body>
 <header><div class="wrap">
-  <div class="top"><div class="brand"><span class="logo">🏸</span><div><h1>羽球記帳</h1><small>BADMINTON CLUB</small></div></div></div>
+  <div class="top"><div class="brand"><span class="logo">🏸</span><div><h1>TC羽球</h1><small>Taichung Badminton Club</small></div></div></div>
   <div class="court"><svg id="court" viewBox="0 0 360 142" role="img" aria-label="本週球場名單，點一下擊球"></svg><div class="rally" id="rally"></div></div>
   <div class="cap"><span id="capl"></span><span id="capr"></span></div>
   <div class="tl" id="tl" aria-label="本季進度"></div>
@@ -350,7 +350,7 @@ let db=null,seasons={},cur=null,editing=null,draft=null;
 const tabs=['play','players','ledger'];
 
 document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,pre'))e.preventDefault()});document.addEventListener('selectstart',e=>{if(!e.target.closest('input,textarea,pre'))e.preventDefault()});
-if(window.BD_SITE){document.body.dataset.site='1';document.title='羽球爭霸';const h=document.querySelector('header h1');if(h)h.textContent='羽球爭霸'}
+if(window.BD_SITE){document.body.dataset.site='1';document.title='羽球爭霸'}
 if(window.BD_SITE&&!(matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches||navigator.standalone)&&!localStorage.getItem('bd-pwa')){
   const ios=/iP(hone|ad|od)/.test(navigator.userAgent),bar=document.createElement('div');bar.id='pwa';
   bar.style.cssText='position:fixed;left:10px;right:10px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:60;background:#14181f;color:#fff;border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:10px;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.35)';
