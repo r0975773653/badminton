@@ -6,10 +6,24 @@ const KEYS=["😵‍💫", "😮‍💨", "✕⛶", "🏸", "👥", "💰", "�
 const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const RX=new RegExp('('+KEYS.map(esc).join('|')+')\\uFE0F?','gu'),TX=new RegExp(RX.source,'u');
 const P2={};const path=n=>P2[n]||(P2[n]=new Path2D(IC[n]));
-function svg(n,col){return `<svg class="ic" viewBox="0 0 256 256" aria-hidden="true"${col?` style="color:${col}"`:''}><path d="${IC[n]}"/></svg>`}
+const hx=h=>{h=h.replace('#','');return[0,2,4].map(i=>parseInt(h.slice(i,i+2),16))},mix=(h,t,k)=>{const a=hx(h),b=hx(t);return'#'+a.map((v,i)=>Math.round(v+(b[i]-v)*k).toString(16).padStart(2,'0')).join('')};
+const pal=c=>({hi:mix(c,'#ffffff',0.5),mid:c,lo:mix(c,'#000000',0.28),ol:mix(c,'#000000',0.6)});
+let DEFS=null;const done=new Set();
+function defs(n,col){if(!DEFS){DEFS=document.createElementNS('http://www.w3.org/2000/svg','svg');DEFS.setAttribute('width','0');DEFS.setAttribute('height','0');DEFS.style.position='absolute';DEFS.innerHTML='<defs></defs>';document.body.prepend(DEFS)}const D=DEFS.firstChild,k=col.slice(1);
+  if(!done.has('g'+k)){done.add('g'+k);const p=pal(col);D.insertAdjacentHTML('beforeend',`<linearGradient id="bdg${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.hi}"/><stop offset=".5" stop-color="${p.mid}"/><stop offset="1" stop-color="${p.lo}"/></linearGradient>`)}
+  if(!done.has('c'+n)){done.add('c'+n);D.insertAdjacentHTML('beforeend',`<clipPath id="bdc${n}"><path d="${IC[n]}"/></clipPath>`)}}
+function svg(n,col){if(!col)return `<svg class="ic" viewBox="0 0 256 256" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
+  if(document.body)defs(n,col);const k=col.slice(1),p=pal(col);
+  return `<svg class="ic icg" viewBox="-20 -20 296 296" aria-hidden="true"><path d="${IC[n]}" fill="url(#bdg${k})" stroke="${p.ol}" stroke-width="20" stroke-linejoin="round" paint-order="stroke"/><ellipse cx="110" cy="40" rx="150" ry="86" fill="#fff" opacity=".38" clip-path="url(#bdc${n})"/></svg>`}
 function html(t){return t.replace(RX,(m,k)=>{const e=EMO[k];return e?(e[2]?`<span class="icf">${svg(e[0],e[1])}</span>`:svg(e[0],e[1])):m})}
-function draw(c,n,x,y,s,col,stroke,face){c.save();if(face){c.beginPath();c.arc(x,y,s*0.62,0,7);const fs=c.fillStyle;c.fillStyle='#fff';c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=s*0.15;c.fill();c.shadowBlur=0;c.fillStyle=fs}
-  c.translate(x-s/2,y-s/2);c.scale(s/256,s/256);if(stroke){c.lineWidth=c.lineWidth*256/s;c.lineJoin='round';c.stroke(path(n))}else{if(col)c.fillStyle=col;c.fill(path(n))}c.restore()}
+function draw(c,n,x,y,s,col,stroke,face){c.save();
+  if(face){c.beginPath();c.arc(x,y,s*0.64,0,7);c.fillStyle='#fff';c.shadowColor='rgba(0,0,0,.4)';c.shadowBlur=s*0.18;c.shadowOffsetY=s*0.05;c.fill();c.shadowColor='transparent';c.lineWidth=s*0.08;c.strokeStyle=col||'#ccc';c.stroke()}
+  c.translate(x-s/2,y-s/2);c.scale(s/256,s/256);const P=path(n);
+  if(stroke){c.lineWidth=c.lineWidth*256/s;c.lineJoin='round';c.stroke(P)}
+  else if(!col)c.fill(P);
+  else{const p=pal(col);c.lineJoin='round';c.lineWidth=22;c.strokeStyle=p.ol;if(!face){c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=s*0.06;c.shadowOffsetY=s*0.03}c.stroke(P);c.shadowColor='transparent';
+    const g=c.createLinearGradient(0,0,0,256);g.addColorStop(0,p.hi);g.addColorStop(0.5,p.mid);g.addColorStop(1,p.lo);c.fillStyle=g;c.fill(P);c.clip(P);c.globalAlpha*=0.38;c.fillStyle='#fff';c.beginPath();c.ellipse(110,40,150,86,0,0,7);c.fill()}
+  c.restore()}
 const PR=CanvasRenderingContext2D.prototype,_f=PR.fillText,_s=PR.strokeText;
 function rich(c,t,x,y,stroke){const m=/(\d+(?:\.\d+)?)px/.exec(c.font),fs=m?+m[1]:16,parts=[];let i=0;t.replace(RX,(mm,k,o)=>{if(o>i)parts.push(t.slice(i,o));parts.push(EMO[k]?{e:EMO[k]}:mm);i=o+mm.length});if(i<t.length)parts.push(t.slice(i));
   const al=c.textAlign,bl=c.textBaseline,iw=fs*1.05,gap=fs*0.1;const ws=parts.map(p=>typeof p==='string'?c.measureText(p).width:iw+gap);const W=ws.reduce((a,b)=>a+b,0)-(typeof parts[parts.length-1]!=='string'?gap:0);
@@ -19,7 +33,7 @@ PR.fillText=function(t,x,y,mw){if(typeof t==='string'&&TX.test(t))return rich(th
 PR.strokeText=function(t,x,y,mw){if(typeof t==='string'&&TX.test(t))return rich(this,t,x,y,true);return mw===undefined?_s.call(this,t,x,y):_s.call(this,t,x,y,mw)};
 function fix(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA|OPTION|TITLE)$/.test(p.nodeName)||p.closest&&p.closest('svg'))return 2;return TX.test(n.data)?1:2}});const L=[];while(w.nextNode())L.push(w.currentNode);
   for(const n of L){const s=document.createElement('span');s.className='icw';s.innerHTML=html(n.data.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])));n.replaceWith(...s.childNodes)}}
-const st=document.createElement('style');st.textContent='.ic{width:1.15em;height:1.15em;vertical-align:-.2em;fill:currentColor;flex:none;display:inline-block}.icf{display:inline-grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;background:#fff;vertical-align:-.35em}.icf .ic{width:1.2em;height:1.2em;vertical-align:0}';document.head.append(st);
+const st=document.createElement('style');st.textContent='.ic{width:1.15em;height:1.15em;vertical-align:-.2em;fill:currentColor;flex:none;display:inline-block}.icg{width:1.3em;height:1.3em;vertical-align:-.28em;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}.icf{display:inline-grid;place-items:center;width:1.55em;height:1.55em;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.3);vertical-align:-.38em}.icf .ic{width:1.2em;height:1.2em;vertical-align:0}';document.head.append(st);
 const go=()=>{fix(document.body);new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData'){if(m.target.parentNode&&TX.test(m.target.data))fix(m.target.parentNode)}else for(const n of m.addedNodes){if(n.nodeType===3){if(n.parentNode&&TX.test(n.data))fix(n.parentNode)}else if(n.nodeType===1&&n.nodeName!=='svg')fix(n)}}}).observe(document.body,{childList:true,subtree:true,characterData:true})};
 document.body?go():addEventListener('DOMContentLoaded',go);
 window.BDIC={IC,EMO,svg,html,draw};
