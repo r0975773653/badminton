@@ -1,0 +1,1 @@
+window.BD_FIREBASE={apiKey:"AIzaSyDC93fpx0-bBsa7ojXrh93YbCRXzmpRq7s",authDomain:"badminton-c2daa.firebaseapp.com",databaseURL:"https://badminton-c2daa-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"badminton-c2daa",storageBucket:"badminton-c2daa.firebasestorage.app",messagingSenderId:"75363900272",appId:"1:75363900272:web:69c2a30b1e0257c3138db5"};
