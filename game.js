@@ -148,7 +148,7 @@ const ULTS={
   storm:{n:'幻影風暴',c:'#a66bff',d:'凍住對手 1.2 秒，下一球分出 4 顆假球再加變速'},
   thunder:{n:'雷霆重殺',c:'#ffe14d',d:'下一球超高速，對手接球範圍縮小 2 秒'},
   freeze:{n:'時空凍結',c:'#7fe3ff',d:'對手全員凍結 2.5 秒'},
-  guard:{n:'千手守護',c:'#ffb400',d:'接下來 3 次漏接自動救回，全隊衝刺'},
+  guard:{n:'千手守護',c:'#ffb400',d:'對手下一球變成慢速球，全隊衝刺 3 秒'},
   meteor:{n:'流星雨',c:'#ff7a3c',d:'下一球化成 7 顆流星，只有一顆是真的'},
   tornado:{n:'龍捲風',c:'#5be7c4',d:'把對手捲到底線角落，下一球走弧線'},
   blackhole:{n:'黑洞',c:'#5a3dff',d:'把對手吸到網前中央並定住 1 秒'},
@@ -218,7 +218,7 @@ html:has(#dbl),body:has(#dbl){overscroll-behavior:none;overflow:hidden}
 #dbl .end button{background:#0a5cff;color:#fff;border:0;border-radius:10px;min-height:44px;padding:6px 16px;font-weight:700;margin:12px 4px 0;font-family:inherit}`;document.head.append(st)}
 
 function mk(o,team,human,home,seat){const name=o.n,st=o.st||statsFor(name,o.lv),look=o.look||defaultLook(name),kit=kitFor(name,o.kit),taunts=tauntsFor(name,o.taunts),sads=sadsFor(name,o.sads);
-  return{eq:o.eq||{},name,look,kit,taunts,sads,bub:null,team,human,st,x:home.x,y:home.y,home,tx:home.x,ty:home.y,deb:0,flash:0,dash:0,frz:0,slow:0,mag:0,weak:0,taker:false,chase:-1,cd:[0,0,0],en:human?30:0,aiT:rnd(2,5),seat,inp:{x:0,y:0},actN:0,ttN:0,plan:null,hold:false,holdT:0,al:0,react:0,sta:100,pre:null,vx:0,vy:0,unst:0,rec:0,smArm:false,rel:0,relN:0,whiff:0,pf:0,zt:0,zCur:null,zOld:null,readDone:false}}
+  return{eq:o.eq||{},name,look,kit,taunts,sads,bub:null,team,human,st,x:home.x,y:home.y,home,tx:home.x,ty:home.y,deb:0,flash:0,dash:0,frz:0,slow:0,mag:0,weak:0,taker:false,chase:-1,cd:[0,0,0],en:0,aiT:rnd(2,5),seat,inp:{x:0,y:0},actN:0,ttN:0,plan:null,hold:false,holdT:0,al:0,react:0,sta:100,pre:null,vx:0,vy:0,unst:0,rec:0,smArm:false,rel:0,relN:0,whiff:0,pf:0,zt:0,zCur:null,zOld:null,readDone:false}}
 function eff(p){const d=p.deb>0;let spd=(2.6+0.32*p.st.spd)*(d?0.6:1),reach=(0.62+0.07*p.st.reach)*(d?0.7:1);
   if(p.dash>0){spd*=1.7;reach*=1.3}if(p.slow>0)spd*=0.5;if(p.mag>0)reach*=1.8;if(p.weak>0)reach*=0.6;if(p.frz>0)spd=0;
   if(!p.human)spd*=[0.86,1,1.1][DIFF];
@@ -390,7 +390,7 @@ function runUlt(p,u){
   if(u==='storm'){for(const f of foes(p)){f.frz=1.2;fx('swirl',f.x,f.y,{col:c,dur:1.4})}fx('vortex',CW/2,half(NET/2),{col:c,dur:1.4});for(let i=0;i<5;i++)fx('ghost',rnd(0.5,CW-0.5),half(rnd(1,NET-1)),{col:c,dur:1,delay:i*0.12})}
   if(u==='thunder'){for(const f of foes(p)){f.weak=2;fx('bolt',f.x,f.y,{col:c,dur:0.8});boom(f.x,f.y,c)}for(let i=0;i<6;i++)fx('bolt',rnd(0.4,CW-0.4),half(rnd(0.5,NET-0.5)),{col:c,dur:0.7,delay:0.1+i*0.09});S.flash=0.35;S.shake=0.8}
   if(u==='freeze'){for(const f of foes(p)){f.frz=2.5;fx('ice',f.x,f.y,{col:c,dur:2.5})}fx('frost',0,0,{team:1-p.team,dur:2.4,col:c});fx('snow',CW/2,half(NET/2),{col:'#fff',dur:2.4,sd:SD++});for(const f of foes(p))boom(f.x,f.y,c,0.6)}
-  if(u==='guard'){S.shield[p.team]+=3;for(const m of mates(p))m.dash=3;fx('dome',p.x,p.y,{col:c,team:p.team,dur:1.6});for(const m of mates(p))fx('pillar',m.x,m.y,{col:c,dur:1.4})}
+  if(u==='guard'){S.arm[ft].slowball=1;for(const m of mates(p))m.dash=3;fx('dome',p.x,p.y,{col:c,team:p.team,dur:1.6});for(const m of mates(p))fx('pillar',m.x,m.y,{col:c,dur:1.4})}
   if(u==='meteor'){for(let i=0;i<12;i++){const mx=rnd(0.5,CW-0.5),my=half(rnd(1,NET-1));fx('meteor',mx,my,{col:c,dur:0.9,delay:i*0.07});fx('shock',mx,my,{col:c,dur:0.6,delay:0.9+i*0.07,small:1})}S.shake=1.1}
   if(u==='tornado'){for(const f of foes(p)){const tx=Math.random()<.5?0.6:CW-0.6,ty=f.team===1?0.8:CL-0.8;f.x=tx;f.y=ty;f.tx=tx;f.ty=ty;f.frz=0.6}
     fx('twister',CW/2,half(NET/2),{col:c,dur:1.6});for(const f of foes(p))boom(f.x,f.y,c,0.7)}
@@ -507,7 +507,7 @@ function shoot(h,q,serve,origin){
     turn=g.hold>0.35&&h.zOld&&h.zOld[0]!==zone[0];if(turn)bonusOut+=0.06;
     const pr=S.pred[h.team];
     if(net)0;
-    else if(turn){say('↪️ 變線',0.8);h.en=Math.min(100,h.en+12)}
+    else if(turn){say('↪️ 變線',0.8)}
     else if(pr&&pr===zone)say('👀 被看穿',0.8);
     else if(pr&&h.pre){say('😜 騙到了',0.9);feint=true}
     else if(h.seat===ME)say(g.grade==='完美'?'⭐ 完美':g.grade==='好球'?'👍':'😅',0.6);
@@ -538,18 +538,18 @@ function shoot(h,q,serve,origin){
     if(A.ult==='storm'){opt.warp=1;opt.fakes=4;T=T0*1.1;opt.col='#a66bff'}
     if(A.ult==='thunder'){T=T0*0.45;opt.smash=1;opt.col='#ffe14d';opt.kind='雷霆重殺';opt.peak=1.2}
     if(A.ult==='meteor'){opt.fakes=6;opt.col='#ff7a3c'}
+    if(A.slowball){T=T0*1.6;opt.col='#ffb400';opt.kind='守護慢球'}
     if(A.ult==='shadow'){opt.invis=1;opt.fakes=2;opt.col='#9aa7b8'}
     if(A.ult==='fire'){T=T0*0.6;opt.curve=1;opt.smash=1;opt.col='#ff4d2e';opt.kind='火焰迴旋';opt.peak=1.6}
     if(Object.keys(A).length)fx('ring',o.x,o.y,{col:opt.col||'#fff'});
     S.arm[h.team]={};
-    h.en=Math.min(100,h.en+(h.human?18:14));for(const m of mates(h))if(m!==h)m.en=Math.min(100,m.en+6);
   }
   {if(opt.smash)h.sta=Math.max(0,h.sta-3);const qq=g?g.q:q;h.rec=serve?0.1:0.18+(qq<0.6?0.3:qq<0.85?0.1:0)+(opt.smash?0.22:0);if(!serve&&qq<0.6)h.vx=h.vy=0}
   if(!serve&&((g&&g.q>=1)||opt.smash)){S.hitstop=opt.smash?0.1:0.06;if(opt.smash)S.shake=Math.max(S.shake,0.25)}
   S.perf=g&&g.q>=1?h.seat:-1;
   if(S.tut&&h.seat===ME)S.tutLast={k:opt.kind,dd:Math.abs(ty-NET),serve};
   h.flash=0.25;launch(h,o,tx,ty,T,opt);
-  if(g){if(g.q>=1){h.pf++;if(h.pf>=3){h.pf=0;h.en=Math.min(100,h.en+20);say('⭐⭐⭐',1)}}else h.pf=0}
+  if(g){if(g.q>=1){h.pf++;if(h.pf>=3){h.pf=0;say('⭐⭐⭐',1)}}else h.pf=0}
   h.hitG=null;
 }
 // 移動物理：慣性、急轉重心不穩、後退較慢、擊球後硬直
@@ -624,7 +624,7 @@ function step(dt){
     const inB=s.tx>=0&&s.tx<=CW&&s.ty>=0&&s.ty<=CL;
     if(inB&&!s.net&&S.shield[s.recv]>0){S.shield[s.recv]--;const tm=mates({team:s.recv}),c=dist(tm[0],s)<dist(tm[1],s)?tm[0]:tm[1];
       fx('dome',s.tx,s.ty,{col:'#ffb400',team:s.recv,dur:0.6,small:1});say('守護網救回！',0.9);shoot(c,0.6,false,{x:s.tx,y:s.ty});return}
-    const win=s.net?s.recv:inB?s.from:s.recv;S.pts[win]++;if(S.ms){for(const m of S.ms)m.maxR=Math.max(m.maxR,S.rally);if(inB&&!s.net&&s.by&&S.ms[s.by.seat]){const m=S.ms[s.by.seat];m.pts++;if(String(s.kind).includes('殺'))m.smPt++}const my_=S.pl[ME].team;S.maxDef=Math.max(S.maxDef,S.pts[1-my_]-S.pts[my_])}S.serve=win;for(const m of mates({team:win}))m.en=Math.min(100,m.en+12);
+    const win=s.net?s.recv:inB?s.from:s.recv;S.pts[win]++;if(S.ms){for(const m of S.ms)m.maxR=Math.max(m.maxR,S.rally);if(inB&&!s.net&&s.by&&S.ms[s.by.seat]){const m=S.ms[s.by.seat];m.pts++;if(String(s.kind).includes('殺'))m.smPt++}const my_=S.pl[ME].team;S.maxDef=Math.max(S.maxDef,S.pts[1-my_]-S.pts[my_])}S.serve=win;
     if(Math.random()<0.7){const sc=s.by&&s.by.team===win&&!s.net&&inB?s.by:mates({team:win})[Math.floor(Math.random()*2)];autoTaunt(sc)}
     if(Math.random()<0.5){const lz=mates({team:1-win})[Math.floor(Math.random()*2)];setTimeout(()=>{if(S&&!S.over&&!S.tut)autoTaunt(lz,true)},900)}
     {const my=S.pl[ME].team;say(win===my?'🎉 +1':'😢',1.1)}
@@ -741,7 +741,7 @@ function drawJuice(now,s){LFX=LFX.filter(f=>(now-f.t0)/1000<f.dur);for(const f o
   ctx.restore()}}
 function draw(now){
   const W=G.W,H=G.H,s=G.s,ME_=S.pl[ME];ctx.clearRect(0,0,W,H);ctx.save();
-  {const ub=S._ub||(S._ub=ov.querySelector('#dbl-ult'));if(ub){const e=Math.max(0,Math.min(100,ME_.en||0))/100;if(S._ue!==e){S._ue=e;ub.style.setProperty('--p',e.toFixed(3));ub.classList.toggle('rdy',e>=1)}}}
+  {const ub=S._ub||(S._ub=ov.querySelector('#dbl-ult'));if(ub){if(!S._ubn){S._ubn=1;const U=ULTS[ME_.kit&&ME_.kit.ult];if(U)ub.innerHTML=`<span style="position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;line-height:1">💥<small style="font-size:11px;margin-top:3px;font-weight:800">${U.n}</small></span>`}const e=Math.max(0,Math.min(100,ME_.en||0))/100;if(S._ue!==e){S._ue=e;ub.style.setProperty('--p',e.toFixed(3));ub.classList.toggle('rdy',e>=1)}}}
   {const sh0=S.sh,key=sh0?sh0.x0+','+sh0.y0+','+sh0.tx+','+sh0.ty:null;if(key!==S._sk){
     if(key){const sm=String(sh0.kind).includes('殺'),mine=sh0.recv!==ME_.team;snd(sm?'smash':S.perf===ME?'perfect':'hit');if(S._sk!=null&&!String(sh0.kind).startsWith('發')){const pf=S.perf>=0&&S.pl[S.perf]&&S.pl[S.perf].team===ME_.team;let hb=null,bd=1e9;for(const q of S.pl){const dd=Math.hypot(q.x-sh0.x0,q.y-sh0.y0);if(dd<bd){bd=dd;hb=q}}juice(sh0.x0,sh0.y0,sm?'smash':pf?'perf':'hit',sm?16:pf?12:6,now,hb&&hb.eq&&hb.eq.fx)}S._lt={x:sh0.tx,y:sh0.ty,sm};if(mine&&S._sk!=null)vib(sm?35:12);else if(sm)vib(25)}
     else if(S._sk)snd('land');S._sk=key}
