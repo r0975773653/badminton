@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>羽球爭霸</title>
+<title>羽球爭霸</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="羽球爭霸"><meta name="theme-color" content="#0b1a2c">
 <meta name="claude:search" content="遊戲化的週一羽球團 App：可以玩俯視角的羽球雙打賽，自己控制一人，隊友與對手由電腦操控，每位球員有移動、接球範圍、球速、落點、深度、穩定度、跑位等能力值，跑錯位撞到隊友會讓隊友暫時變弱。另有勝場排行、球員卡等級徽章，帳本頁記臨打、請假、存放與季末結算。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&family=Yuji+Boku&display=swap" rel="stylesheet">
@@ -338,6 +338,14 @@ let db=null,seasons={},cur=null,editing=null,draft=null;
 const tabs=['play','players','ledger'];
 
 if(window.BD_SITE){document.body.dataset.site='1';document.title='羽球爭霸';const h=document.querySelector('header h1');if(h)h.textContent='羽球爭霸'}
+if(window.BD_SITE&&!(matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches||navigator.standalone)&&!localStorage.getItem('bd-pwa')){
+  const ios=/iP(hone|ad|od)/.test(navigator.userAgent),bar=document.createElement('div');bar.id='pwa';
+  bar.style.cssText='position:fixed;left:10px;right:10px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:60;background:#14181f;color:#fff;border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:10px;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.35)';
+  const close=()=>{bar.remove();try{localStorage.setItem('bd-pwa','1')}catch{}};
+  const show=html=>{bar.innerHTML=html+'<button style="margin-left:auto;background:none;border:0;color:#aab;font-size:20px;min-height:auto;padding:4px" aria-label="關閉">✕</button>';bar.querySelector('button:last-child').onclick=close;document.body.append(bar)};
+  if(ios)show('<span style="font-size:22px">📲</span><span>按 Safari 的 <b>分享 ⬆️</b> →「<b>加入主畫面</b>」，從桌面開就是全螢幕</span>');
+  else addEventListener('beforeinstallprompt',e=>{e.preventDefault();show('<span style="font-size:22px">📲</span><button class="pri" style="min-height:40px">安裝到桌面（全螢幕）</button>');bar.querySelector('.pri').onclick=async()=>{e.prompt();try{await e.userChoice}catch{}close()}});
+}
 function route(){let t=tabs.includes(location.hash.slice(1))?location.hash.slice(1):'play';document.body.dataset.tab=t;if(route.done)scrollTo(0,0);route.done=1;
   for(const x of tabs){$('#t-'+x).classList.toggle('on',x===t);document.querySelector(`nav a[data-t=${x}]`).classList.toggle('on',x===t)}if(t==='players')setTimeout(()=>{try{renderGroup()}catch{}},0)}
 addEventListener('hashchange',route);route();
@@ -719,7 +727,7 @@ function enterGuest(){GUEST=true;document.body.dataset.guest='1';try{scores=JSON
 try{ME_NICK=localStorage.getItem('bd-me')}catch{}
 let SEL={};try{SEL=JSON.parse(localStorage.getItem('bd-sel')||'{}')}catch{SEL={}}let SLOT=0;const SLOTS=[['me','1P'],['mate','隊友'],['o1','對1'],['o2','對2']];
 const saveSel=()=>{try{localStorage.setItem('bd-sel',JSON.stringify(SEL))}catch{}};
-function fillSel(ns,force){const used=new Set([ME_NICK]);for(const k of ['mate','o1','o2']){if(!force&&SEL[k]&&ns.includes(SEL[k])&&!used.has(SEL[k])){used.add(SEL[k]);continue}const o=ns.filter(n=>!used.has(n));SEL[k]=o[Math.floor(Math.random()*o.length)]||null;if(SEL[k])used.add(SEL[k])}saveSel()}
+function fillSel(ns,force){if(!GUEST&&!ROSTER&&!force)return;const used=new Set([ME_NICK]);for(const k of ['mate','o1','o2']){if(!force&&SEL[k]&&ns.includes(SEL[k])&&!used.has(SEL[k])){used.add(SEL[k]);continue}const o=ns.filter(n=>!used.has(n));SEL[k]=o[Math.floor(Math.random()*o.length)]||null;if(SEL[k])used.add(SEL[k])}saveSel()}
 let MATE=null;
 // ===== 選角背景音樂（WebAudio 即時合成，原創 4 小節循環）=====
 const BGM={ctx:null,on:(()=>{try{return localStorage.getItem('bd-bgm')!=='0'}catch{return true}})(),timer:null,step:0,next:0,master:null,
@@ -755,7 +763,7 @@ function renderMe(){const box=$('#mebar');if(!box)return;const ns=pool();if(ME_N
   ${me?`<div class="cs-slots">${SLOTS.map(([k,l],i)=>`<button data-slot="${i}" class="${i===SLOT?'on':''} ${i<2?'a':'b'}">${who[k]?`<img alt="" src="${av(who[k],48)}">`:''}<span>${l}</span></button>`).join('')}<button class="cs-roll" id="cs-roll" aria-label="隨機">🎲</button></div>`:''}
   <div class="cs-grid">${ns.map(n=>{const t=tagOf(n);return `<button data-me="${esc(n)}" class="${t?t[1]:''}" aria-label="${esc(n)}"><img alt="" src="${av(n,96)}"><span>${esc(n)}</span>${t?`<i class="${t[1]}">${t[0]}</i>`:''}</button>`}).join('')}</div>`;
   if(me&&$('#d0').value!==me){$('#d0').value=me;renderRw()}}
-async function setMe(n){ME_NICK=n;try{n?localStorage.setItem('bd-me',n):localStorage.removeItem('bd-me')}catch{}
+async function setMe(n){ME_NICK=n;try{if(lb&&n)lb.presence({nick:n}).catch(()=>{})}catch{}try{n?localStorage.setItem('bd-me',n):localStorage.removeItem('bd-me')}catch{}
   if(n&&db&&UID){try{await db.doc('accounts/'+UID).set({nick:n,at:today()})}catch{}}
   if(n&&$('#d0')){$('#d0').value=n;$('#d0').dispatchEvent(new Event('change'))}renderMe()}
 $('#mebar').addEventListener('click',e=>{const sl=e.target.closest('[data-slot]');if(sl){SLOT=+sl.dataset.slot;renderMe();return}
@@ -796,8 +804,8 @@ $('#gtut').onclick=()=>{if(!window.Doubles)return;if(ME_NICK)$('#d0').value=ME_N
 $('#gstart').onclick=()=>{{let t=null;try{t=localStorage.getItem('bd-tut')}catch{}if(!t){$('#gtut').click();return}}
   if(!window.Doubles){status('遊戲載入中，請稍候');return}
   if(ME_NICK){fillSel(pool(),false);$('#d0').value=ME_NICK;$('#d1').value=SEL.mate;$('#d2').value=SEL.o1;$('#d3').value=SEL.o2}
-  const ns=[0,1,2,3].map(i=>$('#d'+i).value);
-  if(new Set(ns).size<4){status('人數不夠，至少要 4 位球員');return}status('');
+  const ns=ME_NICK?[ME_NICK,SEL.mate,SEL.o1,SEL.o2]:[0,1,2,3].map(i=>$('#d'+i).value);
+  if(new Set(ns).size<4||ns.some(n=>!n)){status('人數不夠，至少要 4 位球員');return}status('');
   try{localStorage.setItem('bd-pick',JSON.stringify(ns))}catch{}
   const diff=+$('#ddiff').value;try{localStorage.setItem('bd-diff',diff)}catch{}
   Doubles.start({diff,players:ns.map(n=>({n,lv:lvOf(n),look:lookOf(n),st:statOf(n),eq:eqOf(n),kit:kitOf(n),taunts:looks[n]&&looks[n].taunts,sads:looks[n]&&looks[n].sads})),onEnd:r=>{autoDiff(r);rateGame(ns,0,[1,0,0,0],r)}});
@@ -943,13 +951,13 @@ async function lbEnter(code){
   if(!roomNS){status('這個畫面無法連線（需要登入 Claude，朋友也要能開這個 App）');return}
   try{lb=await roomNS.join('bd-'+code)}catch(e){status('進不了房間：'+(e&&e.message||e));return}
   status('');lbT=Date.now();lbEp=0;
-  lb.presence({nick:$('#d0').value||'球友',seat:-1,t:lbT,game:null,st:null,inp:null,act:null,tt:null}).catch(()=>{});
+  lb.presence({nick:ME_NICK||$('#d0').value||'球友',seat:-1,t:lbT,game:null,st:null,inp:null,act:null,tt:null}).catch(()=>{});
   lb.onPeers(()=>renderLobby(),()=>{lb=null;renderLobby()});renderLobby();
 }
 $('#lb-new').onclick=()=>{const c=String(1000+Math.floor(Math.random()*9000));$('#lb-code').value=c;lbEnter(c)};
 $('#lb-join').onclick=()=>lbEnter($('#lb-code').value);
 $('#lb-leave').onclick=async()=>{const r=lb;lb=null;renderLobby();try{await r.leave()}catch{}};
-$('#lb-seats').addEventListener('click',e=>{const b=e.target.closest('[data-seat]');if(b&&lb)lb.presence({seat:+b.dataset.seat,nick:$('#d0').value||'球友'}).catch(()=>{})});
+$('#lb-seats').addEventListener('click',e=>{const b=e.target.closest('[data-seat]');if(b&&lb)lb.presence({seat:+b.dataset.seat,nick:ME_NICK||$('#d0').value||'球友'}).catch(()=>{})});
 $('#d0').addEventListener('change',()=>{renderRw();if(lb)lb.presence({nick:$('#d0').value}).catch(()=>{})});
 function lbPlayers(ns,hum){return ns.map((n,i)=>({n,human:!!hum[i],lv:lvOf(n),look:lookOf(n),st:statOf(n),eq:eqOf(n),kit:kitOf(n),taunts:looks[n]&&looks[n].taunts,sads:looks[n]&&looks[n].sads}))}
 function lbStart(g,me,hostPeer){
@@ -958,7 +966,7 @@ function lbStart(g,me,hostPeer){
     onQuit:()=>{lbPlaying=false},onEnd:r=>{lbPlaying=false;rateGame(ns,me,g.peers.map(Boolean),r)}});
 }
 $('#lb-go').onclick=()=>{if(!lb)return;const seats=lbSeats(),me=myPeer(),mi=seats.findIndex(p=>p&&p.peer===me);if(mi<0)return;
-  const used=new Set(seats.filter(Boolean).map(p=>p.nick)),picks=[...new Set([1,2,3].map(i=>$('#d'+i).value).concat(pool()))].filter(n=>n&&!used.has(n));
+  const used=new Set(seats.filter(Boolean).map(p=>p.nick)),picks=[...new Set([SEL.mate,SEL.o1,SEL.o2].concat([1,2,3].map(i=>$('#d'+i).value),pool()))].filter(n=>n&&!used.has(n));
   const ns=seats.map(p=>p?p.nick:(used.add(picks[0]),picks.shift()||'電腦'));
   if(new Set(ns).size<4){status('房內有人選了同一個角色，請換一個再開');return}
   const g={ep:Date.now(),ns,peers:seats.map(p=>p?p.peer:null),diff:+$('#ddiff').value};lb.presence({game:g}).catch(()=>{});lbStart(g,mi,me)};

@@ -164,7 +164,8 @@ function kitFor(name,custom){
   return{sk,ult:ULID[Math.floor(r()*ULID.length)]}}
 
 function css(){if(document.getElementById('dbl-css'))return;const st=document.createElement('style');st.id='dbl-css';st.textContent=`
-#dbl{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:100;background:#0b1a2c;color:#fff;font-family:Figtree,"PingFang TC","Noto Sans TC",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+#dbl{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:100;background:#0b1a2c;color:#fff;font-family:Figtree,"PingFang TC","Noto Sans TC",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;overflow:hidden}
+html:has(#dbl),body:has(#dbl){overscroll-behavior:none;overflow:hidden}
 #dbl.rot{width:100vh;height:100vw;transform-origin:top left;transform:rotate(90deg) translateY(-100%)}
 #dbl canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #dbl .hud{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:center;gap:14px;padding:6px 12px;pointer-events:none;z-index:3}
@@ -239,7 +240,7 @@ function start(cfg){
   const H=S.pl[ME];FLIP=H.team===1;
   const L=S.pl.filter(p=>p.team===H.team),Rr=S.pl.filter(p=>p.team!==H.team);
   ov.innerHTML=`<canvas></canvas><div class="hud"><div class="tm" style="text-align:right">${esc(L[0].name)} ＋ ${esc(L[1].name)}</div><div class="sc" id="dbl-s">0 : 0</div><div class="tm">${esc(Rr[0].name)} ＋ ${esc(Rr[1].name)}</div></div>
-  <button class="q" id="dbl-q" aria-label="回大廳" style="background:#ff2d2d;font-size:15px;padding:8px 12px">← 大廳</button><button class="q" id="dbl-snd" style="left:calc(max(10px,env(safe-area-inset-left)) + 94px)" aria-label="音效">${AU.on?'🔊':'🔇'}</button>${MODE!=='solo'?'<div class="nett" id="dbl-net">連線對戰</div>':''}${cfg.tutorial?'<div class="tut" id="dbl-tut"></div>':''}
+  <button class="q" id="dbl-q" aria-label="回大廳" style="background:#ff2d2d;font-size:15px;padding:8px 12px">← 大廳</button><button class="q" id="dbl-snd" style="left:calc(max(10px,env(safe-area-inset-left)) + 94px)" aria-label="音效">${AU.on?'🔊':'🔇'}</button><button class="q" id="dbl-fs" style="left:calc(max(10px,env(safe-area-inset-left)) + 146px)" aria-label="全螢幕">⛶</button>${MODE!=='solo'?'<div class="nett" id="dbl-net">連線對戰</div>':''}${cfg.tutorial?'<div class="tut" id="dbl-tut"></div>':''}
   <div class="joyz"><div class="jb"><div class="jk"></div></div>${cfg.tutorial?'<div class="jh" style="font-size:22px">👆 移動</div>':''}</div>
   <div class="pad">${cfg.tutorial?'<div class="ph" style="font-size:22px;opacity:.85">👆 點對面打球</div>':''}</div>
   <button class="tt" id="dbl-tt" aria-label="嗆聲" hidden>嗆聲</button>${cfg.tutorial?'':'<button class="ulb" id="dbl-ult" aria-label="大絕">💥</button>'}
@@ -255,6 +256,14 @@ function start(cfg){
   const kd=e=>{const k=e.key.toLowerCase();keys[k]=1;if(k==='t')tt();if(k.startsWith('arrow'))e.preventDefault()},ku=e=>{const k=e.key.toLowerCase();keys[k]=0;};
   let quitD=0;const quit=()=>{if(quitD)return;quitD=1;try{WL&&WL.release();WL=null;if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{})}catch{}cancelAnimationFrame(raf);removeEventListener('resize',fit);removeEventListener('keydown',kd);removeEventListener('keyup',ku);ov.remove();S.over=true;try{cfg.onQuit&&cfg.onQuit()}catch{}};
   addEventListener('keydown',kd);addEventListener('keyup',ku);
+  {const fb=ov.querySelector('#dbl-fs'),de=document.documentElement,rq=de.requestFullscreen||de.webkitRequestFullscreen,fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement,
+    sync=()=>{fb.textContent=fsEl()?'✕⛶':'⛶'};
+    if(!rq||matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches||navigator.standalone)fb.hidden=true;
+    fb.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation()});
+    fb.addEventListener('pointerup',e=>{e.preventDefault();e.stopPropagation();
+      if(fsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}
+      else{try{const r=rq.call(de,{navigationUI:'hide'});if(r&&r.then)r.then(()=>{if(screen.orientation&&screen.orientation.lock)return screen.orientation.lock('landscape')}).catch(()=>say('這裡不能全螢幕，請用網站版',1.5)).finally(()=>setTimeout(()=>{try{fit()}catch{}},300))}catch{say('這裡不能全螢幕，請用網站版',1.5)}}});
+    document.addEventListener('fullscreenchange',sync);document.addEventListener('webkitfullscreenchange',sync)}
   {const qb=ov.querySelector('#dbl-q');qb.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation()});qb.addEventListener('pointerup',e=>{e.preventDefault();e.stopPropagation();quit()});qb.onclick=quit}
   {const ub=ov.querySelector('#dbl-ult');if(ub)ub.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();act(3)})}
   ov.querySelector('#dbl-snd').onclick=e=>{AU.on=!AU.on;try{localStorage.setItem('bd-snd',AU.on?'1':'0')}catch{}e.target.textContent=AU.on?'🔊':'🔇';if(AU.on)snd('hit')};ov.querySelector('#dbl-x').onclick=quit;
