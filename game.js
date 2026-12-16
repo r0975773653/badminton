@@ -170,7 +170,7 @@ function css(){if(document.getElementById('dbl-css'))return;const st=document.cr
 #dbl .hud{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:center;gap:14px;padding:6px 12px;pointer-events:none;z-index:3}
 #dbl .sc{font-size:26px;font-weight:800;letter-spacing:2px;background:rgba(0,0,0,.35);border-radius:10px;padding:0 14px}
 #dbl .tm{font-size:13px;font-weight:700;opacity:.95;min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#dbl .q{position:absolute;left:10px;top:8px;background:rgba(0,0,0,.35);color:#fff;border:0;border-radius:8px;padding:6px 10px;font-weight:700;font-size:13px;z-index:4;font-family:inherit}
+#dbl .q{position:absolute;left:max(10px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));touch-action:manipulation;background:rgba(0,0,0,.35);color:#fff;border:0;border-radius:8px;padding:6px 10px;font-weight:700;font-size:13px;z-index:4;font-family:inherit}
 #dbl .joyz{position:absolute;left:0;bottom:0;width:42%;height:70%;z-index:2}
 #dbl .jb{position:absolute;width:116px;height:116px;margin:-58px 0 0 -58px;border-radius:50%;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.4);pointer-events:none;opacity:.55;transition:opacity .15s}
 #dbl .jb.on{opacity:1;background:rgba(255,255,255,.16);border-color:#fff}
@@ -239,11 +239,11 @@ function start(cfg){
   const H=S.pl[ME];FLIP=H.team===1;
   const L=S.pl.filter(p=>p.team===H.team),Rr=S.pl.filter(p=>p.team!==H.team);
   ov.innerHTML=`<canvas></canvas><div class="hud"><div class="tm" style="text-align:right">${esc(L[0].name)} ＋ ${esc(L[1].name)}</div><div class="sc" id="dbl-s">0 : 0</div><div class="tm">${esc(Rr[0].name)} ＋ ${esc(Rr[1].name)}</div></div>
-  <button class="q" id="dbl-q" aria-label="回大廳" style="background:#ff2d2d;font-size:15px;padding:8px 12px">← 大廳</button><button class="q" id="dbl-snd" style="left:104px" aria-label="音效">${AU.on?'🔊':'🔇'}</button>${MODE!=='solo'?'<div class="nett" id="dbl-net">連線對戰</div>':''}${cfg.tutorial?'<div class="tut" id="dbl-tut"></div>':''}
+  <button class="q" id="dbl-q" aria-label="回大廳" style="background:#ff2d2d;font-size:15px;padding:8px 12px">← 大廳</button><button class="q" id="dbl-snd" style="left:calc(max(10px,env(safe-area-inset-left)) + 94px)" aria-label="音效">${AU.on?'🔊':'🔇'}</button>${MODE!=='solo'?'<div class="nett" id="dbl-net">連線對戰</div>':''}${cfg.tutorial?'<div class="tut" id="dbl-tut"></div>':''}
   <div class="joyz"><div class="jb"><div class="jk"></div></div>${cfg.tutorial?'<div class="jh" style="font-size:22px">👆 移動</div>':''}</div>
   <div class="pad">${cfg.tutorial?'<div class="ph" style="font-size:22px;opacity:.85">👆 點對面打球</div>':''}</div>
   <button class="tt" id="dbl-tt" aria-label="嗆聲" hidden>嗆聲</button>${cfg.tutorial?'':'<button class="ulb" id="dbl-ult" aria-label="大絕">💥</button>'}
-  <div class="end"><div><span id="dbl-r"></span><b id="dbl-f"></b><span id="dbl-n" style="font-size:14px;color:#5b6472"></span><span id="dbl-q" style="font-size:15px;color:#14181f;font-weight:700"></span><br>${MODE==='solo'?'<button id="dbl-again" style="font-size:20px">▶ 再一場</button>':''}<button id="dbl-x" style="background:#5b6472">← 回大廳</button></div></div>`;
+  <div class="end"><div><span id="dbl-r"></span><b id="dbl-f"></b><span id="dbl-n" style="font-size:14px;color:#5b6472"></span><span id="dbl-sq" style="font-size:15px;color:#14181f;font-weight:700"></span><br>${MODE==='solo'?'<button id="dbl-again" style="font-size:20px">▶ 再一場</button>':''}<button id="dbl-x" style="background:#5b6472">← 回大廳</button></div></div>`;
   try{if(matchMedia('(pointer:coarse)').matches){const de=document.documentElement;
     if(de.requestFullscreen&&!document.fullscreenElement){de.requestFullscreen({navigationUI:'hide'}).then(()=>{if(screen.orientation&&screen.orientation.lock)return screen.orientation.lock('landscape')}).catch(()=>{}).finally(()=>setTimeout(()=>{try{fit()}catch{}},300))}
     if(navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{WL=w}).catch(()=>{})}}catch(e){}
@@ -253,9 +253,9 @@ function start(cfg){
   const tap=(x,y)=>{H.tgt={x,y};if(MODE!=='client'){H.pre={x,y};H.readDone=false}H.relN++;S.tapMk={x,y,t:0.6};if(MODE==='client')sendInput({tap:[H.relN,+x.toFixed(2),+y.toFixed(2)]});else H.rel=0.25};
   const sm=()=>{if(MODE==='client'){H.actN++;sendInput({act:[H.actN,0]})}else smashArm(H)};
   const kd=e=>{const k=e.key.toLowerCase();keys[k]=1;if(k==='t')tt();if(k.startsWith('arrow'))e.preventDefault()},ku=e=>{const k=e.key.toLowerCase();keys[k]=0;};
-  const quit=()=>{try{WL&&WL.release();WL=null;if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{})}catch{}cancelAnimationFrame(raf);removeEventListener('resize',fit);removeEventListener('keydown',kd);removeEventListener('keyup',ku);ov.remove();S.over=true;try{cfg.onQuit&&cfg.onQuit()}catch{}};
+  let quitD=0;const quit=()=>{if(quitD)return;quitD=1;try{WL&&WL.release();WL=null;if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{})}catch{}cancelAnimationFrame(raf);removeEventListener('resize',fit);removeEventListener('keydown',kd);removeEventListener('keyup',ku);ov.remove();S.over=true;try{cfg.onQuit&&cfg.onQuit()}catch{}};
   addEventListener('keydown',kd);addEventListener('keyup',ku);
-  ov.querySelector('#dbl-q').onclick=quit;
+  {const qb=ov.querySelector('#dbl-q');qb.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation()});qb.addEventListener('pointerup',e=>{e.preventDefault();e.stopPropagation();quit()});qb.onclick=quit}
   {const ub=ov.querySelector('#dbl-ult');if(ub)ub.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();act(3)})}
   ov.querySelector('#dbl-snd').onclick=e=>{AU.on=!AU.on;try{localStorage.setItem('bd-snd',AU.on?'1':'0')}catch{}e.target.textContent=AU.on?'🔊':'🔇';if(AU.on)snd('hit')};ov.querySelector('#dbl-x').onclick=quit;
   const ag=ov.querySelector('#dbl-again');if(ag)ag.onclick=()=>{quit();start(cfg.tutorial?{...cfg,tutorial:false}:cfg)};
@@ -628,7 +628,7 @@ function endGame(){if(MODE==='host'){S.over=true;hostSend()}S.over=true;const my
   const e=ov.querySelector('.end');e.style.display='grid';
   ov.querySelector('#dbl-r').textContent=win?'🏆':'😢';ov.querySelector('#dbl-f').textContent=`${S.pts[my]} : ${S.pts[1-my]}`;
   ov.querySelector('#dbl-n').textContent=win?'贏了！':'再一場！';
-  {const lz=S.pl.filter(p=>p.team!==(win?my:1-my)),q=ov.querySelector('#dbl-q');if(q&&lz.length){const p=win?lz.find(x=>!x.human)||lz[0]:S.pl[ME],L=p.sads||[];q.textContent=L.length?`💬 ${p.name}：「${L[Math.floor(Math.random()*L.length)]}」`:''}}
+  {const lz=S.pl.filter(p=>p.team!==(win?my:1-my)),q=ov.querySelector('#dbl-sq');if(q&&lz.length){const p=win?lz.find(x=>!x.human)||lz[0]:S.pl[ME],L=p.sads||[];q.textContent=L.length?`💬 ${p.name}：「${L[Math.floor(Math.random()*L.length)]}」`:''}}
   try{S.cfg.onEnd&&S.cfg.onEnd({win,pts:[S.pts[my],S.pts[1-my]],me:(S.ms&&S.ms[ME])||{},comeback:win&&S.maxDef>=4})}catch{}}
 
 // ---------- 繪圖 ----------
