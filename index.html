@@ -192,7 +192,7 @@ td.n,th.n{text-align:right}
 .ttl{display:inline-block;font-size:11px;font-weight:800;padding:0 6px;border-radius:6px;background:#14181f;color:#ffd84d;margin-left:4px;vertical-align:2px}
 body[data-guest] nav a:not([data-t=play]),body[data-guest] #lobby,body[data-guest] #board,body[data-guest] #board~*,body[data-guest] #t-play>h2,body[data-guest] #t-play>p.note{display:none!important}
 body[data-guest] nav,body[data-guest] #season{display:none}
-body[data-site] nav a[data-t=ledger],body[data-site] #season{display:none!important}
+body[data-site] label[for=cmd],body[data-site] .cmd,body[data-site] #cmdmsg,body[data-site] #newseason,body[data-site] #savesetup,body[data-site] [data-edit]{display:none!important}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{display:inline-flex;align-items:center;gap:2px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 2px 2px 10px;font-weight:700}.chips span.lg{border-color:var(--main)}.chips button{min-height:32px;width:32px;padding:0;border-radius:50%;background:none;color:var(--mute)}
 body[data-guest] #rost{display:none}
 #rost [hidden],#ce [hidden]{display:none!important}
@@ -338,7 +338,7 @@ let db=null,seasons={},cur=null,editing=null,draft=null;
 const tabs=['play','players','ledger'];
 
 if(window.BD_SITE){document.body.dataset.site='1';document.title='羽球爭霸';const h=document.querySelector('header h1');if(h)h.textContent='羽球爭霸'}
-function route(){let t=tabs.includes(location.hash.slice(1))?location.hash.slice(1):'play';if(window.BD_SITE&&t==='ledger')t='play';document.body.dataset.tab=t;if(route.done)scrollTo(0,0);route.done=1;
+function route(){let t=tabs.includes(location.hash.slice(1))?location.hash.slice(1):'play';document.body.dataset.tab=t;if(route.done)scrollTo(0,0);route.done=1;
   for(const x of tabs){$('#t-'+x).classList.toggle('on',x===t);document.querySelector(`nav a[data-t=${x}]`).classList.toggle('on',x===t)}if(t==='players')setTimeout(()=>{try{renderGroup()}catch{}},0)}
 addEventListener('hashchange',route);route();
 
@@ -883,6 +883,7 @@ function render(snap){renderHead();drawCourt();if(!(snap&&editing!==null))render
 function status(t){const e=$('#status');e.hidden=!t;e.textContent=t||''}
 async function save(s){
   if(!db){status('資料庫連不上，無法儲存');return false}
+  if(window.BD_SITE){status('網站版帳本只能看');return false}
   try{await db.doc('seasons/'+s.id).set(s);status('');return true}catch(e){status('儲存失敗：'+(e&&e.message||e));return false}
 }
 

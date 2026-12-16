@@ -15,7 +15,7 @@ async function seed(){const{D,db}=fb;try{const s=await D.get(D.ref(db,'meta/seed
 const SITE_SEASON={id:'site',members:[],court:0,startBal:{},weeks:[{date:new Date().toISOString().slice(0,10)}]};
 function dbApi(){return{
   collection:name=>({onSnapshot:(cb,err)=>{
-    if(name==='seasons'){setTimeout(()=>cb({docs:[{id:'site',data:()=>structuredClone(SITE_SEASON)}],metadata:{fromCache:false}}),0);return()=>{}}
+    if(name==='seasons'){fetch('seasons.json',{cache:'no-store'}).then(r=>r.json()).then(o=>cb({docs:Object.entries(o).map(([id,v])=>({id,data:()=>structuredClone(v)})),metadata:{fromCache:false}})).catch(()=>cb({docs:[{id:'site',data:()=>structuredClone(SITE_SEASON)}],metadata:{fromCache:false}}));return()=>{}}
     let off=()=>{};boot().then(({D,db})=>{off=D.onValue(D.ref(db,'db/'+name),s=>{const v=s.val()||{},docs=[];
       for(const k in v){let d;try{d=JSON.parse(v[k])}catch{continue}docs.push({id:decodeURIComponent(k),data:()=>structuredClone(d)})}
       cb({docs,metadata:{fromCache:false}})},e=>err&&err(e))}).catch(e=>err&&err(e));return()=>off()}}),
