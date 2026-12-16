@@ -1,13 +1,16 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" translate="no">
 <head>
 <meta charset="utf-8">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>羽球爭霸</title><link rel="icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="羽球爭霸"><meta name="theme-color" content="#0b1a2c">
 <meta name="claude:search" content="遊戲化的週一羽球團 App：可以玩俯視角的羽球雙打賽，自己控制一人，隊友與對手由電腦操控，每位球員有移動、接球範圍、球速、落點、深度、穩定度、跑位等能力值，跑錯位撞到隊友會讓隊友暫時變弱。另有勝場排行、球員卡等級徽章，帳本頁記臨打、請假、存放與季末結算。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&family=Yuji+Boku&display=swap" rel="stylesheet">
 <style>
+html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input,textarea,select,pre{-webkit-user-select:text;user-select:text}
+
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#14181f,#eef1f5);--mute:light-dark(#5b6472,#9aa4b2);--line:light-dark(#e3e7ec,#262c36);--card:light-dark(#f5f7f9,#161b23);--main:light-dark(#0a5cff,#5b8fff);--acc:light-dark(#e6261f,#ff6b63);--ok:light-dark(#00a05a,#3ccf8e);--warn:light-dark(#ffb400,#ffc940)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -337,6 +340,7 @@ const FEE=250,BEFORE=190,AFTER=240;
 let db=null,seasons={},cur=null,editing=null,draft=null;
 const tabs=['play','players','ledger'];
 
+document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,pre'))e.preventDefault()});document.addEventListener('selectstart',e=>{if(!e.target.closest('input,textarea,pre'))e.preventDefault()});
 if(window.BD_SITE){document.body.dataset.site='1';document.title='羽球爭霸';const h=document.querySelector('header h1');if(h)h.textContent='羽球爭霸'}
 if(window.BD_SITE&&!(matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches||navigator.standalone)&&!localStorage.getItem('bd-pwa')){
   const ios=/iP(hone|ad|od)/.test(navigator.userAgent),bar=document.createElement('div');bar.id='pwa';

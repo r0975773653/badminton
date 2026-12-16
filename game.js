@@ -202,7 +202,7 @@ html:has(#dbl),body:has(#dbl){overscroll-behavior:none;overflow:hidden}
 #dbl .pk{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,255,255,.85)}
 #dbl .ph{position:absolute;right:12px;bottom:8px;font-size:11px;opacity:.7;pointer-events:none;text-align:right;max-width:260px}
 #dbl .smb{position:absolute;left:50%;bottom:16px;width:74px;height:74px;margin-left:-37px;border-radius:50%;border:3px solid #ff5a4f;background:rgba(8,16,40,.6);color:#fff;font-weight:900;font-size:15px;z-index:3;touch-action:none;padding:0;font-family:inherit}
-#dbl .ulb{position:absolute;right:14px;bottom:14px;width:78px;height:78px;border-radius:50%;border:3px solid #a66bff;background:radial-gradient(circle,#3a1d6e,#120a26);color:#fff;font-weight:900;font-size:30px;z-index:5;touch-action:none;padding:0;font-family:inherit;overflow:hidden}#dbl .ulb::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(transparent calc(var(--p,0)*1turn),rgba(0,0,0,.72) 0)}#dbl .ulb.rdy{border-color:#ffd84d;box-shadow:0 0 0 5px rgba(255,216,77,.45),0 0 26px #ffb400;animation:ulp .6s infinite alternate}@keyframes ulp{to{transform:scale(1.08)}}
+#dbl .ulb{position:absolute;right:max(16px,calc(env(safe-area-inset-right) + 8px));bottom:max(22px,calc(env(safe-area-inset-bottom) + 12px));width:78px;height:78px;border-radius:50%;border:3px solid #a66bff;background:radial-gradient(circle,#3a1d6e,#120a26);color:#fff;font-weight:900;font-size:30px;z-index:5;touch-action:none;padding:0;font-family:inherit;overflow:hidden}#dbl .ulb::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(transparent calc(var(--p,0)*1turn),rgba(0,0,0,.72) 0)}#dbl .ulb.rdy{border-color:#ffd84d;box-shadow:0 0 0 5px rgba(255,216,77,.45),0 0 26px #ffb400;animation:ulp .6s infinite alternate}@keyframes ulp{to{transform:scale(1.08)}}
 #dbl .smb::after{content:"";position:absolute;inset:-3px;border-radius:50%;background:conic-gradient(rgba(0,0,0,.7) calc(var(--p,0)*1turn),transparent 0)}
 #dbl .smb em{position:relative;z-index:1;font-style:normal;font-size:13px;line-height:1.1}#dbl .smb.rdy{box-shadow:0 0 0 6px rgba(255,90,79,.5),0 0 22px #ff5a4f;animation:smp .5s infinite alternate}#dbl .smb.off{opacity:.35}@keyframes smp{to{transform:scale(1.08)}}#dbl .smb.arm{background:#ff5a4f;color:#14181f}
 #dbl .swb{position:absolute;right:14px;bottom:14px;width:100px;height:100px;border-radius:50%;border:4px solid #fff;background:rgba(255,255,255,.18);color:#fff;font:900 20px inherit;font-family:inherit;z-index:3;touch-action:none;padding:0;box-shadow:0 0 0 0 rgba(255,255,255,.6)}
@@ -256,6 +256,7 @@ function start(cfg){
   try{if(matchMedia('(pointer:coarse)').matches){const de=document.documentElement;
     if(de.requestFullscreen&&!document.fullscreenElement){de.requestFullscreen({navigationUI:'hide'}).then(()=>{if(screen.orientation&&screen.orientation.lock)return screen.orientation.lock('landscape')}).catch(()=>{}).finally(()=>setTimeout(()=>{try{fit()}catch{}},300))}
     if(navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{WL=w}).catch(()=>{})}}catch(e){}
+  ['contextmenu','selectstart','dblclick','gesturestart'].forEach(t=>ov.addEventListener(t,e=>e.preventDefault()));
   document.body.append(ov);cv=ov.querySelector('canvas');ctx=cv.getContext('2d');const pad=ov.querySelector('.pad');
   const act=i=>{if(MODE==='client'){H.actN++;sendInput({act:[H.actN,i]})}else cast(H,i)};
   const tt=()=>{if(MODE==='client'){H.ttN++;sendInput({tt:H.ttN})}else taunt(H,true)};
@@ -277,7 +278,7 @@ function start(cfg){
   ov.querySelector('#dbl-snd').onclick=e=>{AU.on=!AU.on;try{localStorage.setItem('bd-snd',AU.on?'1':'0')}catch{}e.target.textContent=AU.on?'🔊':'🔇';if(AU.on)snd('hit')};ov.querySelector('#dbl-x').onclick=quit;
   const ag=ov.querySelector('#dbl-again');if(ag)ag.onclick=()=>{quit();start(cfg.tutorial?{...cfg,tutorial:false}:cfg)};
   // 搖桿：常駐顯示，按下時移到手指位置
-  const loc=e=>ROT?{x:e.clientY,y:innerWidth-e.clientX}:{x:e.clientX,y:e.clientY};
+  const loc=e=>ROT?{x:e.clientY,y:(G.vw||innerWidth)-e.clientX}:{x:e.clientX,y:e.clientY};
   const z=ov.querySelector('.joyz'),jb=ov.querySelector('.jb'),jk=ov.querySelector('.jk');let jid=null,c0=null;
   const home=()=>{jb.style.left='84px';jb.style.top=(z.clientHeight-84)+'px';jb.classList.remove('on')};
   z.addEventListener('pointerdown',e=>{jid=e.pointerId;z.setPointerCapture(jid);c0=loc(e);jb.style.left=(c0.x-z.offsetLeft)+'px';jb.style.top=(c0.y-z.offsetTop)+'px';jb.classList.add('on');jk.style.transform=''});
@@ -290,7 +291,7 @@ function start(cfg){
     const y=FLIP?(px-G.ox)/G.s:CL-(px-G.ox)/G.s,x=FLIP?CW-(py-G.oy)/G.s:(py-G.oy)/G.s;
     const own=H.team===0?y>NET:y<NET;if(own)return;tap(clamp(x,-1,CW+1),clamp(y,-1,CL+1))});
 
-  addEventListener('resize',()=>{fit();home();phome()});fit();home();phome();resetPoint();
+  addEventListener('resize',()=>{fit();home();phome()});if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(ov&&ov.isConnected){fit();home()}});fit();home();phome();resetPoint();
   let last=performance.now(),netT=0;
   const loop=t=>{const dt=Math.max(0,Math.min(0.05,(t-last)/1000));last=t;
     if(MODE==='client'){clientTick(dt)}else{if(MODE==='host')hostInputs();step(dt);if(MODE==='host'&&(netT-=dt)<=0){netT=1/25;hostSend()}}
@@ -346,10 +347,11 @@ function clientTick(dt){
 }
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let G={s:1,ox:0,oy:0,dpr:1,W:0,H:0};
-function fit(){ROT=innerHeight>innerWidth;ov.classList.toggle('rot',ROT);
-  const W=ROT?innerHeight:innerWidth,H=ROT?innerWidth:innerHeight,d=devicePixelRatio||1;cv.width=W*d;cv.height=H*d;
+function fit(){const vv=window.visualViewport,IW=Math.round(vv?vv.width:innerWidth),IH=Math.round(vv?vv.height:innerHeight);ROT=IH>IW;ov.classList.toggle('rot',ROT);
+  ov.style.width=(ROT?IH:IW)+'px';ov.style.height=(ROT?IW:IH)+'px';
+  const W=ROT?IH:IW,H=ROT?IW:IH,d=devicePixelRatio||1;cv.width=W*d;cv.height=H*d;
   const top=40,mx=0.9,my=0.55,s=Math.min(W/(CL+2*mx),(H-top)/(CW+2*my));
-  G={s:s*d,ox:(W-CL*s)/2*d,oy:(top+(H-top-CW*s)/2)*d,dpr:d,W:W*d,H:H*d}}
+  G={s:s*d,ox:(W-CL*s)/2*d,oy:(top+(H-top-CW*s)/2)*d,dpr:d,W:W*d,H:H*d,vw:IW}}
 // 內部座標：x 橫跨場寬，y 沿場長（y 大＝我方）。畫面：我方在左
 const X=(x,y)=>FLIP?G.ox+y*G.s:G.ox+(CL-y)*G.s,Y=(x,y)=>FLIP?G.oy+(CW-x)*G.s:G.oy+x*G.s;
 
