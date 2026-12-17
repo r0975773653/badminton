@@ -892,7 +892,7 @@ const MBGM={a:null,get(){if(!this.a){this.a=new Audio(/github\.io$/.test(locatio
 function mbgmSync(){let so=true;try{so=localStorage.getItem('bd-snd')!=='0'}catch{}const dbl=!!document.getElementById('dbl'),play=document.body.dataset.tab==='play',want=BGM.on&&!document.hidden&&(dbl?so:play);if(want){const a=MBGM.get();if(a.paused)a.play().catch(()=>{})}else if(MBGM.a&&!MBGM.a.paused){MBGM.a.pause();if(!dbl&&!play)MBGM.a.currentTime=0}}
 window.mbgmSync=mbgmSync;window.MBGM=MBGM;
 function bgmSync(){mbgmSync();bgmWanted()?BGM.start():BGM.stop();const b=$('#cs-bgm');if(b)b.textContent=BGM.on?'🎵':'🔇'}
-addEventListener('pointerdown',()=>{if(bgmWanted())BGM.start();mbgmSync()},{capture:true});
+for(const ev of ['pointerdown','touchend','click'])addEventListener(ev,()=>{if(bgmWanted())BGM.start();mbgmSync()},{capture:true}); // iOS 只認 touchend/click 當使用者手勢
 addEventListener('hashchange',()=>setTimeout(bgmSync,0));document.addEventListener('visibilitychange',bgmSync);
 new MutationObserver(bgmSync).observe(document.body,{childList:true});
 function renderMe(){const box=$('#mebar');if(!box)return;const ns=pool();if(ME_NICK&&!ns.includes(ME_NICK)&&ns.length)ME_NICK=null;
