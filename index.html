@@ -197,7 +197,7 @@ input,textarea{width:100%;border:1px solid var(--line);border-radius:10px;paddin
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.cnote{margin-top:8px;padding:10px 12px;border-radius:10px;background:rgba(61,111,216,.07);font-size:13px;line-height:1.6}.cnote>div{white-space:pre-line;margin-top:4px}.cmd{display:flex;gap:8px}.fpick .mem{border-color:#7aa7d9}.fpick .mem.on{background:#2f6db5;border-color:#2f6db5;color:#fff}.cmd[hidden]{display:none}.cmd input{flex:1}
+.cnote{margin-top:8px;padding:10px 12px;border-radius:10px;background:rgba(61,111,216,.07);font-size:13px;line-height:1.6}.cnote>div{white-space:pre-line;margin-top:4px}.cmd{display:flex;gap:8px}.fpick .mem{border-color:#7aa7d9}.fpick .mem.off{background:transparent;border-style:dashed;border-color:#b9c0cc;color:#9aa3b0;text-decoration:line-through}.fpick .mem.on{background:#2f6db5;border-color:#2f6db5;color:#fff}.cmd[hidden]{display:none}.cmd input{flex:1}
 .kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .kpi div{background:var(--card);border-radius:12px;padding:10px}
 .kpi b{display:block;font-size:22px;font-weight:800}
@@ -448,9 +448,9 @@ function weekCard(s,w,i,nextIdx){
 function editForm(s,i){
   const w=draft;
   return `<div class="card next" id="ed"><div class="date">${esc(md(w.date))} 記帳</div>
-    <label>這週誰來打（臨打）</label><div class="fpick" id="f-pick"></div><input type="hidden" id="f-pl" value="${esc((w.players||[]).join(' '))}"><div class="cmd" style="margin-top:6px"><input id="f-new" placeholder="第一次來的人：打名字" aria-label="新面孔"><button type="button" class="sm" id="f-newgo">加入</button></div>
+    <label>臨打</label><div class="fpick" id="f-pick"></div><input type="hidden" id="f-pl" value="${esc((w.players||[]).join(' '))}"><div class="cmd" style="margin-top:6px"><input id="f-new" placeholder="第一次來的人：打名字" aria-label="新面孔"><button type="button" class="sm" id="f-newgo">加入</button></div>
     <div class="g2">
-      <div style="grid-column:1/-1"><label>請假的季租（點選）</label><div class="fpick" id="f-lvpick"></div><input type="hidden" id="f-lv" value="${esc((w.leave||[]).join(' '))}"></div>
+      <div style="grid-column:1/-1"><label>季租（點一下＝這週請假）</label><div class="fpick" id="f-lvpick"></div><input type="hidden" id="f-lv" value="${esc((w.leave||[]).join(' '))}"></div>
       <input type="hidden" id="f-cv" value="${esc((w.cover||[]).join(' '))}">
     </div>
     <input type="hidden" id="f-ow" value="${esc((w.owe||[]).join(' '))}">
@@ -520,7 +520,7 @@ const HOW=[['cash','現金'],['xfer','轉帳'],['pre','扣預繳'],['owe','先�
 function howOf(p){if(howD[p])return howD[p];const cv=(draft&&draft.cover)||[],ow=(draft&&draft.owe)||[];if(cv.includes(p))return 'cover';if(ow.includes(p))return 'owe';if((parsePay(($('#f-pay')||{}).value)[p]||0)>0)return 'cash';const b=balBefore(S(),editing);return (b[p]||0)>0?'pre':'owe'}
 function tempNames(){const mem=new Set(((S()||{}).members||[]).map(m=>m.n)),c={};for(const id in seasons){const s=seasons[id];for(const k in s.startBal||{})c[k]=c[k]||0;for(const w of s.weeks)for(const p of w.players||[])c[p]=(c[p]||0)+1}return Object.keys(c).filter(n=>!mem.has(n)).sort((a,b)=>c[b]-c[a])}
 function renderRows(){const el=$('#f-rows');if(!el)return;const pl=names($('#f-pl').value),b=balBefore(S(),editing);
-  const fp=$('#f-pick'),lv=names(($('#f-lv')||{}).value),mem=((S()||{}).members||[]).map(m=>m.n);const lp=$('#f-lvpick');if(lp)lp.innerHTML=mem.map(n=>`<button type="button" class="mem ${lv.includes(n)?'on':''}" data-mk="${esc(n)}">${esc(n)}</button>`).join('');const cb=coverMap(pl.filter(p=>howOf(p)==='cover'),lv);if(fp)fp.innerHTML=[...new Set([...tempNames(),...pl])].filter(n=>!mem.includes(n)).map(n=>`<button type="button" class="${pl.includes(n)?'on':''}" data-pk="${esc(n)}">${esc(n)}</button>`).join('');
+  const fp=$('#f-pick'),lv=names(($('#f-lv')||{}).value),mem=((S()||{}).members||[]).map(m=>m.n);const lp=$('#f-lvpick');if(lp)lp.innerHTML=mem.map(n=>`<button type="button" class="mem ${lv.includes(n)?'off':'on'}" data-mk="${esc(n)}">${esc(n)}</button>`).join('');const cb=coverMap(pl.filter(p=>howOf(p)==='cover'),lv);if(fp)fp.innerHTML=[...new Set([...tempNames(),...pl])].filter(n=>!mem.includes(n)).map(n=>`<button type="button" class="${pl.includes(n)?'on':''}" data-pk="${esc(n)}">${esc(n)}</button>`).join('');
   el.innerHTML=pl.map(p=>{const k=howOf(p),v=b[p]||0;return `<div class="fr"><span><b>${esc(p)}</b><small class="note" style="display:block">${k==='cover'?(cb[p]?cb[p]+' 讓':'<span style="color:#c0392b">沒有請假的季租</span>'):v>0?'預繳 '+v:v<0?'欠 '+(-v):''}</small></span><div>${HOW.map(([c,t])=>`<button type="button" class="${k===c?'on':''}" data-how="${c}" data-p="${esc(p)}">${t}</button>`).join('')}</div></div>`}).join('')||'<p class="note">先在上面填臨打者</p>';
   $('#f-cv').value=pl.filter(p=>howOf(p)==='cover').join(' ');$('#f-ow').value=pl.filter(p=>howOf(p)==='owe').join(' ')}
 function needCheck(s,i){const w=s.weeks[i];if(w.settled)return false;const pv=balBefore(s,i),bl=w.bal||{},pay=(w.players||[]).filter(p=>!(w.cover||[]).includes(p)&&!(w.owe||[]).includes(p)&&(w.how||{})[p]!=='by'),dec=pay.filter(p=>p in bl&&bl[p]<(pv[p]||0)).length;return pay.length>Math.floor((+w.cash||0)/FEE)+dec}
