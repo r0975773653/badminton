@@ -115,7 +115,7 @@ details.lsec .card{background:var(--bg)}details.lsec .lr{margin:4px 0 0}details.
 .me{position:relative}.mclose{float:right;margin-top:14px;min-height:36px;padding:2px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-weight:800;font-size:14px}.wdots{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:8px 6px;justify-items:center;margin-bottom:6px}.wdots button{position:relative;width:50px;height:50px;border-radius:50%;border:0;padding:0;background:#c9ced6;color:#fff;font-weight:900;font-size:17px;line-height:1;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}.wdots button small{font-size:11px;font-weight:700;opacity:.85}.wdots button.done{background:#1a9e5c}.wdots button.on{outline:3px solid var(--ink);outline-offset:2px}.wdots em{position:absolute;top:-3px;right:-3px;width:18px;height:18px;border-radius:50%;background:#f59e0b;color:#fff;font-style:normal;font-size:12px;line-height:18px}#weeks .card{background:var(--bg)}.scnt{margin-top:14px;font-size:15px;color:var(--mute)}.scnt b{font-size:22px;color:var(--ink)}.me .st{margin-top:2px!important;font-size:24px;font-weight:900;margin:10px 0 2px}.me .st.pos{color:#1a9e5c}.me .st.neg{color:#e5484d}.me .who{margin-top:4px}
 .fpick{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 2px}.fpick button{min-height:34px;min-width:40px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:700}.fpick button.on{background:#1463ff;border-color:#1463ff;color:#fff}
 .who{margin-top:8px}.who table{width:100%;border-collapse:collapse;font-size:14px}.who td{padding:6px 4px;border-top:1px solid var(--line)}.who td:last-child{text-align:right;font-weight:800}.accts div[data-who]{cursor:pointer}.accts div.sel{outline:2px solid #1463ff}
-.wk .chk{color:#c2410c;font-size:13px;font-weight:700}
+.wkc .wh{display:flex;align-items:center;gap:8px;margin-bottom:6px}.wkc .wh button{margin-left:auto}.wkc .chip.m{background:#e6edfb;border-color:#c4d3f3}.wkc .chip small{color:#c2410c;font-weight:700}.wkc .chk{color:#c2410c;font-size:13px;font-weight:700}.io{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 4px}.io>div{background:var(--card);border-radius:12px;padding:8px 12px}.io span{font-size:13px;color:var(--mute)}.io b{display:block;font-size:20px;font-weight:900}.io .pos{color:#1a9e5c}.io .neg{color:#e5484d}.io small{display:block;font-size:12px;color:var(--mute)}.wk .chk{color:#c2410c;font-size:13px;font-weight:700}
 .grp{margin:0 -16px 14px;position:relative}.grp canvas{display:block;width:100%;height:auto}
 details.lineup summary{cursor:pointer;font-weight:700;color:var(--mute);padding:8px 0;min-height:44px;display:flex;align-items:center;list-style:none}details.lineup summary::-webkit-details-marker{display:none}details.lineup summary::after{content:'▾';margin-left:6px}details.lineup[open] summary::after{content:'▴'}
 .herow{position:relative;border-radius:22px;padding:4px;background:conic-gradient(from var(--a,0deg),#ffd84d,#ff6fb5,#3d8bfd,#2fd27a,#ffd84d);animation:spin 2.4s linear infinite;box-shadow:0 0 24px rgba(61,139,253,.55)}
@@ -410,23 +410,18 @@ function weekCard(s,w,i,nextIdx){
   if(editing===i)return editForm(s,i);
   const d=hasData(w);
   const chips=a=>(a||[]).map(n=>`<span class="chip">${esc(n)}</span>`).join('');
+  const played=d&&w.date<=today()&&((w.players||[]).length||+w.cash||(w.leave||[]).length),lv=w.leave||[],mem=played?(s.members||[]).map(m=>m.n).filter(n=>!lv.includes(n)):[],pl=w.players||[];
+  const how=n=>{const k=(w.how||{})[n]||((w.cover||[]).includes(n)?'cover':(w.owe||[]).includes(n)?'owe':'');return {cover:'被讓',owe:'先欠',pre:'扣預繳',by:'代付',xfer:'轉帳'}[k]||''};
+  const exL=[];if(+w.balls)exL.push(`買球${w.tubes?' '+w.tubes+' 桶':''}${w.bdate&&w.bdate!==w.date?`（${md(w.bdate)} 買）`:''} ${fmt(w.balls)}`);if(+w.extra)exL.push(`臨時加租 ${fmt(w.extra)}`);
   const exp=(+w.balls||0)+(+w.extra||0);
-  return `<div class="card ${i===nextIdx?'next':''}"><div class="wk">
-    <div class="date">${esc(md(w.date))}<small>第${i+1}週</small></div>
-    <div>${d?`
-      ${(w.players||[]).length?`<div class="row">臨打 ${chips(w.players)}</div>`:''}
-      ${(w.leave||[]).length?`<div class="row">請假 ${chips(w.leave)}</div>`:''}
-      ${(w.cover||[]).length?`<div class="row">季租讓名額 ${chips(w.cover)}</div>`:''}
-      ${(w.owe||[]).length?`<div class="row">先欠 ${chips(w.owe)}</div>`:''}
-      ${w.balls?`<div class="row">買球 <b>${w.bdate?md(w.bdate)+' ':''}${w.tubes?w.tubes+' 桶 ':''}${fmt(w.balls)}</b></div>`:''}
-      ${needCheck(s,i)?`<div class="row chk">⚠ 臨打人數和收到的錢對不上，待核對</div>`:''}
-      ${Object.keys(w.bal||{}).length?`<div class="row">存放 <b>${esc(balStr(w.bal))}</b></div>`:''}
-      ${w.note?`<div class="row">備註 <b>${esc(w.note)}</b></div>`:''}`
-      :`<div class="empty">${i===nextIdx?'下一個要記的週':'未記錄'}</div>`}
-    </div>
-    <div class="amt">${w.cash?'+'+fmt(w.cash):''}${exp?`<small>−${fmt(exp)}</small>`:''}
-      <div><button class="sm" data-edit="${i}">${d?'編輯':'記帳'}</button></div></div>
-  </div></div>`;
+  return `<div class="card wkc">
+    <div class="wh"><b>${esc(md(w.date))}（一）</b><span class="note">第${i+1}週</span><button class="sm" data-edit="${i}">${d?'編輯':'記帳'}</button></div>
+    ${d?`<div class="row">${mem.length+pl.length?`<span class="note">來打 ${mem.length+pl.length} 人</span>`:'<span class="note">沒有打球紀錄</span>'}<br>${mem.map(n=>`<span class="chip m">${esc(n)}</span>`).join('')}${pl.map(n=>`<span class="chip t">${esc(n)}${how(n)?`<small> ${how(n)}</small>`:''}</span>`).join('')}</div>
+    <div class="io"><div><span>收入</span><b class="pos">${fmt(+w.cash||0)}</b></div><div><span>支出</span><b class="${exp?'neg':''}">${fmt(exp)}</b>${exL.map(x=>`<small>${esc(x)}</small>`).join('')}</div></div>
+    ${lv.length?`<div class="row note">請假 ${lv.map(esc).join('、')}</div>`:''}
+    ${needCheck(s,i)?`<div class="row chk">⚠ 臨打人數和收到的錢對不上，待核對</div>`:''}
+    ${w.note?`<div class="row note">${esc(w.note)}</div>`:''}`:`<p class="note" style="margin:6px 0 0">${w.date>today()?'還沒打':'沒有紀錄'}</p>`}
+  </div>`;
 }
 
 function editForm(s,i){
@@ -449,6 +444,7 @@ function editForm(s,i){
     <div class="g3">
       <div><label for="f-tubes">買球桶數</label><input id="f-tubes" type="number" inputmode="numeric" value="${esc(w.tubes||'')}"></div>
       <div><label for="f-balls">買球金額</label><input id="f-balls" type="number" inputmode="numeric" value="${esc(w.balls||'')}"></div>
+      <div><label for="f-bdate">哪天買（記在這週）</label><input id="f-bdate" type="date" value="${esc(w.bdate||'')}"></div>
       <div><label for="f-hb">加租18前(半時)</label><input id="f-hb" type="number" inputmode="numeric" value="${esc(w.hb||'')}"></div>
       <div><label for="f-ha">加租18後(半時)</label><input id="f-ha" type="number" inputmode="numeric" value="${esc(w.ha||'')}"></div>
     </div>
@@ -464,7 +460,7 @@ function readForm(){
   w.players=names($('#f-pl').value);w.leave=names($('#f-lv').value);w.cover=names($('#f-cv').value);w.owe=names($('#f-ow').value);w.how=Object.fromEntries(w.players.map(p=>[p,howOf(p)]));w.tubes=+$('#f-tubes').value||0;
   w.topup=$('#f-tp').value.trim();w.cash=+$('#f-cash').value||0;w.bal=parseBal($('#f-bal').value);
   w.balls=+$('#f-balls').value||0;w.hb=+$('#f-hb').value||0;w.ha=+$('#f-ha').value||0;
-  w.extra=+$('#f-extra').value||0;w.note=$('#f-note').value.trim();
+  w.extra=+$('#f-extra').value||0;w.bdate=$('#f-bdate').value||'';if(!w.bdate)delete w.bdate;w.note=$('#f-note').value.trim();
   return w;
 }
 
