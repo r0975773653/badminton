@@ -25,10 +25,10 @@ function roomApi(){return{join:async name=>{const{D,db}=await boot();const me='p
   const rebuild=v=>{const out=[self()];for(const k in v||{}){if(k===me)continue;let p;try{p=JSON.parse(v[k].j)}catch{continue}if(Date.now()-(+v[k].t||0)>10*60e3)continue;out.push({peer:k,isMe:false,sameTab:false,kind:'viewer',presence:p})}peers=Object.freeze(out);subs.forEach(f=>{try{f({peers})}catch(e){console.error(e)}})};
   D.onDisconnect(mine).remove();let last={};
   const off=D.onValue(base,s=>{last=s.val()||{};rebuild(last)});
-  let pend=null,timer=null;const flush=()=>{timer=null;const j=JSON.stringify(pres);D.set(mine,{j,t:Date.now()}).catch(()=>{})};
+  let pend=null,timer=null,lastF=0;const flush=()=>{timer=null;lastF=Date.now();const j=JSON.stringify(pres);D.set(mine,{j,t:lastF}).catch(()=>{})};
   return{name,peers:()=>peers,connected:()=>true,
     onPeers:(f,onClose)=>{subs.push(f);if(onClose)closed.push(onClose);setTimeout(()=>f({peers}));return()=>{subs=subs.filter(x=>x!==f)}},
-    presence:async patch=>{pres={...pres,...patch};for(const k in patch)if(patch[k]===null)delete pres[k];rebuild(last);if(!timer)timer=setTimeout(flush,30)},
+    presence:async patch=>{pres={...pres,...patch};for(const k in patch)if(patch[k]===null)delete pres[k];peers=Object.freeze([self(),...peers.filter(p=>!p.isMe)]);if(!timer){const w=30-(Date.now()-lastF);if(w<=0)flush();else timer=setTimeout(flush,w)}},
     leave:async()=>{off();await D.remove(mine).catch(()=>{});closed.forEach(f=>{try{f()}catch{}})}}}}}
 window.claude={use:async k=>{if(!CFG)return null;if(k==='db')return dbApi();if(k==='room')return roomApi();if(k==='user')return{id:async()=>uid()};return null}};
 })();

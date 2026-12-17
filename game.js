@@ -335,7 +335,7 @@ function start(cfg){
   document.body.append(ov);cv=ov.querySelector('canvas');ctx=cv.getContext('2d');const pad=ov.querySelector('.pad');
   const act=i=>{if(MODE==='client'){H.actN++;sendInput({act:[H.actN,i]})}else cast(H,i)};
   const tt=()=>{if(MODE==='client'){H.ttN++;sendInput({tt:H.ttN})}else taunt(H,true)};
-  const tap=(x,y)=>{H.tgt={x,y};if(MODE!=='client'){H.pre={x,y};H.readDone=false}H.relN++;S.tapMk={x,y,t:0.6};if(MODE==='client')sendInput({tap:[H.relN,+x.toFixed(2),+y.toFixed(2)]});else H.rel=0.25};
+  const tap=(x,y)=>{H.tgt={x,y};if(MODE!=='client'){H.pre={x,y};H.readDone=false}H.relN++;S.tapMk={x,y,t:0.6};if(MODE==='client'){H.relC=0.3;sendInput({tap:[H.relN,+x.toFixed(2),+y.toFixed(2)]})}else H.rel=0.25};
   const sm=()=>{if(MODE==='client'){H.actN++;sendInput({act:[H.actN,0]})}else smashArm(H)};
   const kd=e=>{const k=e.key.toLowerCase();keys[k]=1;if(k==='t')tt();if(k.startsWith('arrow'))e.preventDefault()},ku=e=>{const k=e.key.toLowerCase();keys[k]=0;};
   let quitD=0;const quit=()=>{if(quitD)return;quitD=1;try{WL&&WL.release();WL=null;if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{})}catch{}cancelAnimationFrame(raf);removeEventListener('resize',fit);removeEventListener('keydown',kd);removeEventListener('keyup',ku);ov.remove();S.over=true;try{cfg.onQuit&&cfg.onQuit()}catch{}};
@@ -378,7 +378,7 @@ function localVec(){let jx=joy.x,jy=joy.y;
   return FLIP?{x:-jy,y:jx}:{x:jy,y:-jx}}
 // ---------- 連線 ----------
 let lastIn=0;
-function sendInput(extra){const v=localVec(),H=S.pl[ME];try{NET_.room.presence({inp:[+v.x.toFixed(2),+v.y.toFixed(2)],pos:[r2(H.x),r2(H.y),H.tp|0],...(extra||{})}).catch(()=>{})}catch{}}
+function sendInput(extra){const v=localVec(),H=S.pl[ME],nw=Date.now();if(!H._pgT||nw-H._pgT>1000){H._pgT=nw;extra={...(extra||{}),pg:nw}}try{NET_.room.presence({inp:[+v.x.toFixed(2),+v.y.toFixed(2)],pos:[r2(H.x),r2(H.y),H.tp|0],...(extra||{})}).catch(()=>{})}catch{}}
 function hostInputs(){
   const peers=NET_.room.peers();
   for(const p of S.pl){if(!p.human||p.seat===ME)continue;const pr=peers.find(q=>q.peer===NET_.peers[p.seat]);if(!pr){p.inp={x:0,y:0};continue}
@@ -386,12 +386,16 @@ function hostInputs(){
     if(Array.isArray(P.pos)&&(+P.pos[2]|0)===(p.tp|0)){const x=clamp(+P.pos[0],-0.5,CW+0.5),y=p.team===0?clamp(+P.pos[1],NET+0.05,CL+0.8):clamp(+P.pos[1],-0.8,NET-0.05);if(isFinite(x)&&isFinite(y))p._rp={x,y}}else p._rp=null;
     if(Array.isArray(P.act)&&+P.act[0]>p.actN){p.actN=+P.act[0];cast(p,clamp(+P.act[1]|0,0,3))}
     if(+P.tt>p.ttN){p.ttN=+P.tt;taunt(p,false)}
-    if(Array.isArray(P.tap)&&+P.tap[0]>p.relN){p.relN=+P.tap[0];p.tgt={x:clamp(+P.tap[1]||CW/2,-1,CW+1),y:clamp(+P.tap[2]||NET,-1,CL+1)};p.pre={...p.tgt};p.readDone=false;p.rel=0.25}}
+    if(Array.isArray(P.tap)&&+P.tap[0]>p.relN){p.relN=+P.tap[0];p.tgt={x:clamp(+P.tap[1]||CW/2,-1,CW+1),y:clamp(+P.tap[2]||NET,-1,CL+1)};p.pre={...p.tgt};p.readDone=false;p.rel=0.25}
+    p.pg=+P.pg||0;
+    if(Array.isArray(P.hit)&&+P.hit[0]>(p.hitN|0)){p.hitN=+P.hit[0];const s=S.sh,ct=+P.hit[2]; // 延遲補償：client 本機判定打到，倒帶到那一刻
+      if(s&&s.T&&s.recv===p.team&&!s.net&&P.hit[1]===shKey(s)&&isFinite(ct)&&ct<=s.t+0.05&&s.t-ct<=0.5&&ct<s.T){s.t=ct;Object.assign(s,posOf(s));s.lg=0;
+        const x=clamp(+P.hit[3],-0.5,CW+0.5),y=clamp(+P.hit[4],-0.8,CL+0.8);if(isFinite(x)&&isFinite(y)){p.x=x;p.y=y;p._rp={x,y}}p.rel=Math.max(p.rel,0.12)}}}
 }
-const r2=v=>Math.round(v*100)/100;
+const r2=v=>Math.round(v*100)/100,shKey=s=>[s.x0,s.y0,s.tx,s.ty].map(r2).join(',');
 function hostSend(){
   const sh=S.sh,P=S.pause;
-  const st={ep:NET_.ep,q:++S.seq,pts:S.pts,ov:S.over?1:0,mst:S.over?S.ms:undefined,md:S.over?S.maxDef:undefined,ms:S.msgT>0?S.msg:'',mt:r2(S.msgT),fl:r2(S.flash),sk:r2(S.shake),ra:S.rally,sd:S.shield,
+  const st={ep:NET_.ep,q:++S.seq,pts:S.pts,ov:S.over?1:0,mst:S.over?S.ms:undefined,md:S.over?S.maxDef:undefined,ms:S.msgT>0?S.msg:'',mt:r2(S.msgT),fl:r2(S.flash),sk:r2(S.shake),ra:S.rally,sd:S.shield,pg:S.pl.map(p=>p.pg||0),
     ar:[Object.keys(S.arm[0]),Object.keys(S.arm[1])],
     p:S.pl.map(p=>[r2(p.x),r2(p.y),Math.round(p.en),r2(p.deb),r2(p.frz),r2(p.slow),r2(p.dash),r2(p.mag),r2(p.flash),r2(p.cd[0]),r2(p.cd[1]),r2(p.cd[2]),p.bub?p.bub.text:'',p.bub?r2(p.bub.t):0,p.plan&&p.plan.vis?[r2(p.plan.sx),r2(p.plan.sy)]:0,p.pre?[r2(p.pre.x),r2(p.pre.y)]:0,r2(p.whiff),p.smArm?1:0,r2(p.holdT),r2(p.unst),r2(p.rec),Math.round(p.sta),p.tp|0]),
     s:sh?[r2(sh.x),r2(sh.y),r2(sh.z),r2(sh.p),r2(sh.tx),r2(sh.ty),sh.recv,sh.warp?1:0,sh.invis?1:0,sh.col||'',sh.kind||'',r2(sh.kindT),r2(sh.x0),r2(sh.y0),sh.chance?1:0,sh.net?1:0,r2(sh.T),r2(sh.t),r2(sh.peak),r2(sh.curve||0)]:0,
@@ -405,11 +409,14 @@ function clientTick(dt){
   {const H=S.pl[ME];H.inp=localVec();if(H.hold)H.holdT+=dt;else H.holdT=0}
   sendInput();
   const peers=NET_.room.peers(),hp=peers.find(q=>q.peer===NET_.host),st=hp&&hp.presence&&hp.presence.st;
-  const el=ov.querySelector('#dbl-net');if(el)el.textContent=hp?'連線對戰':'等待房主…';
+  const el=ov.querySelector('#dbl-net');if(el&&(!hp||!S.rtt))el.textContent=hp?'連線對戰':'等待房主…';
   for(const p of S.pl)if(p.nx!=null&&p.seat!==ME){const k=Math.min(1,dt*13);p.x+=(p.nx-p.x)*k;p.y+=(p.ny-p.y)*k}
   {const H=S.pl[ME];if(!S.pause&&!S.over&&H.st){const e=eff(H),vx=H.inp.x,vy=H.inp.y,m=Math.min(1,Math.hypot(vx,vy));let dx=0,dy=0;if(m>0.12){const n=Math.hypot(vx,vy);dx=vx/n*m*e.spd;dy=vy/n*m*e.spd}H.vx=H.vx||0;H.vy=H.vy||0;move(H,e,dx,dy,dt)}}
   if(S.sh&&S.sh.T){const sh=S.sh;sh.t=Math.min(sh.T,sh.t+dt);Object.assign(sh,posOf(sh));sh.trail.push([sh.x,sh.y,sh.z]);if(sh.trail.length>(String(sh.kind).includes('殺')?18:10))sh.trail.shift();if(sh.kindT>0)sh.kindT-=dt}
+  {const H=S.pl[ME],s=S.sh;if(H.relC>0){H.relC-=dt;if(s&&s.T&&s.recv===H.team&&!s.net&&s.p>=0.3&&s.t<s.T&&!S.pause){const e=eff(H),d=Math.hypot(H.x-s.x,H.y-s.y),hh=2.2+0.07*H.st.reach+(H.mag>0?0.5:0);
+    if(s.z<=hh&&d<=e.reach&&!(H.whiff>0)&&(s.peak<3||s.p>=0.62)){H.relC=0;H.hitN=(H.hitN|0)+1;sendInput({hit:[H.hitN,shKey(s),r2(s.t),r2(H.x),r2(H.y)]})}}}}
   if(!st||st.ep!==NET_.ep){return}
+  if(Array.isArray(st.pg)){const g=+st.pg[ME]||0;if(g&&g!==S._pgL){S._pgL=g;const rt=Date.now()-g;S.rtt=S.rtt?S.rtt*0.6+rt*0.4:rt;if(el){const r=Math.round(S.rtt);el.textContent=`連線 ${r}ms`;el.style.color=r<180?'#3ccf8e':r<350?'#ffd166':'#ff6b63'}}}
   if(st.q===S.seq){for(const f of S.fx)f.t+=dt;return}S.seq=st.q;
   S.pts=st.pts;S.msg=st.ms;S.msgT=st.mt;S.flash=st.fl;S.shake=st.sk;S.rally=st.ra;S.shield=st.sd;
   S.arm=[Object.fromEntries(st.ar[0].map(k=>[k,1])),Object.fromEntries(st.ar[1].map(k=>[k,1]))];
@@ -701,6 +708,7 @@ function step(dt){
         const q=clamp((1-0.45*d/e.reach)*e.q,0.3,1);shoot(pl,q,false);return}
     }
   }
+  if(u>=1&&MODE==='host'&&!s.net&&mates({team:s.recv}).some(q=>q.human&&q.seat!==ME)&&(s.lg=(s.lg||0)+dt)<0.35)return;
   if(u>=1&&S.tut){S.sh=null;S.fakes=[];S.wait=1.0;snd('land');return}
   if(u>=1){
     const inB=s.tx>=0&&s.tx<=CW&&s.ty>=0&&s.ty<=CL;

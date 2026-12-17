@@ -954,6 +954,8 @@ function lbSeats(){const seats=[null,null,null,null];for(const p of lbPeers().so
 function renderLobby(){
   $('#lb-in').style.display=lb?'none':'';$('#lb-room').hidden=!lb;if(!lb){$('#lb-st').textContent='最多 4 人，空位由電腦補';return}
   const seats=lbSeats(),h=lbHost(),me=myPeer(),n=lbPeers().length;
+  if(document.getElementById('dbl')){if(h&&h.peer!==me&&h.game&&+h.game.ep>lbEp&&Array.isArray(h.game.peers)){const i=h.game.peers.indexOf(me);if(i>=0){lbEp=+h.game.ep;lbStart(h.game,i,h.peer)}}return} // 比賽中不重畫大廳（每秒上百次更新會拖慢手機）
+  const sk=JSON.stringify([seats.map(p=>p&&[p.peer,p.nick]),h&&h.peer,me,n]);if(sk===renderLobby._k&&!(h&&h.game&&+h.game.ep>lbEp))return;renderLobby._k=sk;
   $('#lb-st').textContent=`房號 ${lb.name.slice(3)}・${n} 人在房內`;
   $('#lb-seats').innerHTML=seats.map((p,i)=>`<div class="seat ${i<2?'l':'r'} ${p&&p.peer===me?'me':''}">${p&&window.Doubles?`<img alt="" src="${Doubles.avatarURL(lookOf(p.nick),64)}">`:''}<div><small>${SEATN[i]}</small><b>${p?esc(p.nick):'電腦'}</b>${p&&h&&p.peer===h.peer?' <span class="note">房主</span>':''}${p&&p.peer===me?' <span class="note">你</span>':''}</div>${p?'':`<button class="sm" data-seat="${i}">坐這裡</button>`}</div>`).join('');
   const iAmHost=h&&h.peer===me,seated=seats.some(p=>p&&p.peer===me);
