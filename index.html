@@ -197,7 +197,7 @@ input,textarea{width:100%;border:1px solid var(--line);border-radius:10px;paddin
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.cnote{margin-top:8px;padding:10px 12px;border-radius:10px;background:rgba(61,111,216,.07);font-size:13px;line-height:1.6}.cnote>div{white-space:pre-line;margin-top:4px}.cs-mq{width:128px;overflow:hidden;white-space:nowrap;padding-inline:0!important;justify-content:flex-start!important}.cs-mq span{display:inline-flex;animation:csmq 9s linear infinite}.cs-mq i{font-style:normal;padding-inline:10px}.cs-mq.off span{animation:none;opacity:.45;text-decoration:line-through}@keyframes csmq{to{transform:translateX(-50%)}}@media(prefers-reduced-motion:reduce){.cs-mq span{animation:none}}.cmd{display:flex;gap:8px}.fpick .mem{border-color:#7aa7d9}.fpick .mem.off{background:transparent;border-style:dashed;border-color:#b9c0cc;color:#9aa3b0;text-decoration:line-through}.fpick .mem.on{background:#2f6db5;border-color:#2f6db5;color:#fff}.cmd[hidden]{display:none}.cmd input{flex:1}
+.cnote{margin-top:8px;padding:10px 12px;border-radius:10px;background:rgba(61,111,216,.07);font-size:13px;line-height:1.6}.cnote>div{white-space:pre-line;margin-top:4px}.hmq{position:absolute;right:12px;top:50%;transform:translateY(-50%);min-height:32px;border:0;border-radius:999px;background:rgba(0,0,0,.22);color:#fff;font:600 13px/1 system-ui,sans-serif;display:flex;align-items:center;cursor:pointer;z-index:2}@media(max-width:380px){.hmq{width:104px!important}}.cs-mq{width:128px;overflow:hidden;white-space:nowrap;padding-inline:0!important;justify-content:flex-start!important}.cs-mq span{display:inline-flex;flex:none;animation:csmq 9s linear infinite}.cs-mq i{flex:none;white-space:nowrap;font-style:normal;padding-inline:10px}.cs-mq.off span{animation:none;opacity:.45;text-decoration:line-through}@keyframes csmq{to{transform:translateX(-50%)}}@media(prefers-reduced-motion:reduce){.cs-mq span{animation:none}}.cmd{display:flex;gap:8px}.fpick .mem{border-color:#7aa7d9}.fpick .mem.off{background:transparent;border-style:dashed;border-color:#b9c0cc;color:#9aa3b0;text-decoration:line-through}.fpick .mem.on{background:#2f6db5;border-color:#2f6db5;color:#fff}.cmd[hidden]{display:none}.cmd input{flex:1}
 .kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .kpi div{background:var(--card);border-radius:12px;padding:10px}
 .kpi b{display:block;font-size:22px;font-weight:800}
@@ -270,6 +270,7 @@ body:has(#t-ledger:not([hidden])){background:var(--bg)}
   <div class="cap"><span id="capl"></span><span id="capr"></span></div>
   <div class="tl" id="tl" aria-label="本季進度"></div>
   <div class="sub" id="netsub">載入中…</div>
+  <button class="cs-mq hmq" id="hbgm" aria-label="背景音樂 陳橋兵變 - Alan Chen（點一下開關）"><span><i>♪ 陳橋兵變 - Alan Chen</i><i>♪ 陳橋兵變 - Alan Chen</i></span></button>
 </div></header>
 <nav><div class="wrap">
   <a href="#play" data-t="play"><i>🏸</i>比賽</a><a href="#players" data-t="players"><i>👥</i>球員</a><a href="#ledger" data-t="ledger"><i>💰</i>帳本</a>
@@ -891,7 +892,8 @@ const bgmWanted=()=>false; // 合成 BGM 停用，改全程播 bgm.mp3
 const MBGM={a:null,get(){if(!this.a){this.a=new Audio(/github\.io$/.test(location.hostname)?'bgm.mp3':'https://r0975773653.github.io/badminton/bgm.mp3');this.a.loop=true;this.a.volume=0.32;this.a.preload='auto'}return this.a}};
 function mbgmSync(){let so=true;try{so=localStorage.getItem('bd-snd')!=='0'}catch{}const dbl=!!document.getElementById('dbl'),play=document.body.dataset.tab==='play',want=BGM.on&&!document.hidden&&!dbl;if(want){const a=MBGM.get();if(a.paused)a.play().catch(()=>{})}else if(MBGM.a&&!MBGM.a.paused){MBGM.a.pause()}}
 window.mbgmSync=mbgmSync;window.MBGM=MBGM;
-function bgmSync(){mbgmSync();bgmWanted()?BGM.start():BGM.stop();const b=$('#cs-bgm');if(b)b.classList.toggle('off',!BGM.on)}
+function bgmSync(){mbgmSync();bgmWanted()?BGM.start():BGM.stop();const b=$('#hbgm');if(b)b.classList.toggle('off',!BGM.on)}
+$('#hbgm').onclick=e=>{e.stopPropagation();BGM.on=!BGM.on;try{localStorage.setItem('bd-bgm',BGM.on?'1':'0')}catch{}bgmSync()};$('#hbgm').classList.toggle('off',!BGM.on);
 for(const ev of ['pointerdown','touchend','click'])addEventListener(ev,()=>{if(bgmWanted())BGM.start();mbgmSync()},{capture:true}); // iOS 只認 touchend/click 當使用者手勢
 addEventListener('hashchange',()=>setTimeout(bgmSync,0));document.addEventListener('visibilitychange',bgmSync);
 new MutationObserver(bgmSync).observe(document.body,{childList:true});
@@ -902,7 +904,7 @@ function renderMe(){const box=$('#mebar');if(!box)return;const ns=pool();if(ME_N
   const fbOf=n=>{const l=window.Doubles&&lookOf(n);return l&&l.fb?[l.fb,' fb']:[av(n,420),'']};const side=(n,m,c)=>`<div class="cs-side ${c}" style="--c:${c==='l'?'#e01b24':'#1a5cff'}">${m?(f=>`<img class="bk${f[1]}" alt="" src="${f[0]}">`)(fbOf(m)):''}${n?(f=>`<img class="fr${f[1]}" alt="" src="${f[0]}">`)(fbOf(n)):''}</div>`;
   const nm=(a,b,tag,c)=>`<div class="cs-nm ${c}"><span class="cs-tag ${c}">${tag}</span>${a?`<b class="cs-n">${esc(a)}</b>${b?`<span class="cs-pt"><img alt="" src="${av(b,48)}">＋${esc(b)}</span>`:''}`:`<b class="cs-n" style="font-size:18px">點下面選自己</b>`}</div>`;
   box.className='csel';box.innerHTML=`<div class="cs-bg">${side(me,who.mate,'l')}${side(who.o1,who.o2,'r')}<div class="cs-split"></div></div>
-  <div class="cs-top"><b>選擇球員</b><span style="display:flex;gap:6px"><button class="cs-shop cs-mq${BGM.on?'':' off'}" id="cs-bgm" aria-label="背景音樂 陳橋兵變 - Alan Chen（點一下開關）"><span><i>♪ 陳橋兵變 - Alan Chen</i><i>♪ 陳橋兵變 - Alan Chen</i></span></button>${me?`<button class="cs-shop" id="cs-shop">🛒 🪙 ${rwOf(me).coins}</button>`:''}</span></div>
+  <div class="cs-top"><b>選擇球員</b><span style="display:flex;gap:6px">${me?`<button class="cs-shop" id="cs-shop">🛒 🪙 ${rwOf(me).coins}</button>`:''}</span></div>
   <div class="cs-names">${nm(me,who.mate,'我方','l')}<div class="cs-vs">VS</div>${me?nm(who.o1,who.o2,'對手','r'):'<div></div>'}</div>
   ${me?`<div class="cs-slots">${SLOTS.map(([k,l],i)=>`<button data-slot="${i}" class="${i===SLOT?'on':''} ${i<2?'a':'b'}">${who[k]?`<img alt="" src="${av(who[k],48)}">`:''}<span>${l}</span></button>`).join('')}<button class="cs-roll" id="cs-roll" aria-label="隨機">🎲</button></div>`:''}
   <div class="cs-grid">${ns.map(n=>{const t=tagOf(n);return `<button data-me="${esc(n)}" class="${t?t[1]:''}" aria-label="${esc(n)}"><img alt="" src="${av(n,96)}"><span>${esc(n)}</span>${t?`<i class="${t[1]}">${t[0]}</i>`:''}</button>`}).join('')}</div>`;
