@@ -196,7 +196,7 @@ input,textarea{width:100%;border:1px solid var(--line);border-radius:10px;paddin
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.cmd{display:flex;gap:8px}.cmd[hidden]{display:none}.cmd input{flex:1}
+.cmd{display:flex;gap:8px}.fpick .mem{border-color:#7aa7d9}.fpick .mem.on{background:#2f6db5;border-color:#2f6db5;color:#fff}.cmd[hidden]{display:none}.cmd input{flex:1}
 .kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .kpi div{background:var(--card);border-radius:12px;padding:10px}
 .kpi b{display:block;font-size:22px;font-weight:800}
@@ -445,7 +445,7 @@ function weekCard(s,w,i,nextIdx){
 function editForm(s,i){
   const w=draft;
   return `<div class="card next" id="ed"><div class="date">${esc(md(w.date))} 記帳</div>
-    <label for="f-pl">這週誰來打（點名字）</label><div class="fpick" id="f-pick"></div><input id="f-pl" value="${esc((w.players||[]).join(' '))}" placeholder="新面孔直接打名字，空白分隔">
+    <label for="f-pl">這週誰來打（藍＝季租，預設都來，點掉＝請假）</label><div class="fpick" id="f-pick"></div><input id="f-pl" value="${esc((w.players||[]).join(' '))}" placeholder="新面孔直接打名字，空白分隔">
     <div class="g2">
       <div><label for="f-lv">請假者</label><input id="f-lv" value="${esc((w.leave||[]).join(' '))}"></div>
       <input type="hidden" id="f-cv" value="${esc((w.cover||[]).join(' '))}">
@@ -511,7 +511,7 @@ const HOW=[['cash','現金'],['xfer','轉帳'],['pre','扣預繳'],['owe','先�
 function howOf(p){if(howD[p])return howD[p];const cv=names(($('#f-cv')||{}).value),ow=names(($('#f-ow')||{}).value);if(cv.includes(p))return 'cover';if(ow.includes(p))return 'owe';const b=balBefore(S(),editing);return (b[p]||0)>0?'pre':'cash'}
 function tempNames(){const mem=new Set(((S()||{}).members||[]).map(m=>m.n)),c={};for(const id in seasons){const s=seasons[id];for(const k in s.startBal||{})c[k]=c[k]||0;for(const w of s.weeks)for(const p of w.players||[])c[p]=(c[p]||0)+1}return Object.keys(c).filter(n=>!mem.has(n)).sort((a,b)=>c[b]-c[a])}
 function renderRows(){const el=$('#f-rows');if(!el)return;const pl=names($('#f-pl').value),b=balBefore(S(),editing);
-  const fp=$('#f-pick');if(fp)fp.innerHTML=[...new Set([...tempNames(),...pl])].map(n=>`<button type="button" class="${pl.includes(n)?'on':''}" data-pk="${esc(n)}">${esc(n)}</button>`).join('');
+  const fp=$('#f-pick'),lv=names(($('#f-lv')||{}).value),mem=((S()||{}).members||[]).map(m=>m.n);if(fp)fp.innerHTML=mem.map(n=>`<button type="button" class="mem ${lv.includes(n)?'':'on'}" data-mk="${esc(n)}" title="季租・點一下＝請假">${esc(n)}</button>`).join('')+[...new Set([...tempNames(),...pl])].map(n=>`<button type="button" class="${pl.includes(n)?'on':''}" data-pk="${esc(n)}">${esc(n)}</button>`).join('');
   el.innerHTML=pl.map(p=>{const k=howOf(p),v=b[p]||0;return `<div class="fr"><span><b>${esc(p)}</b><small class="note" style="display:block">${v>0?'預繳 '+v:v<0?'欠 '+(-v):''}</small></span><div>${HOW.map(([c,t])=>`<button type="button" class="${k===c?'on':''}" data-how="${c}" data-p="${esc(p)}">${t}</button>`).join('')}</div></div>`}).join('')||'<p class="note">先在上面填臨打者</p>';
   $('#f-cv').value=pl.filter(p=>howOf(p)==='cover').join(' ');$('#f-ow').value=pl.filter(p=>howOf(p)==='owe').join(' ')}
 function needCheck(s,i){const w=s.weeks[i];if(w.settled)return false;const pv=balBefore(s,i),bl=w.bal||{},pay=(w.players||[]).filter(p=>!(w.cover||[]).includes(p)&&!(w.owe||[]).includes(p)&&(w.how||{})[p]!=='by'),dec=pay.filter(p=>p in bl&&bl[p]<(pv[p]||0)).length;return pay.length>Math.floor((+w.cash||0)/FEE)+dec}
@@ -584,7 +584,7 @@ function renderWeeks(){
   $('#weeks').innerHTML=wSel==null||(edTop&&editing===wSel)?'':weekCard(s,s.weeks[wSel],wSel,nextIdx);
   $('#wdots').onclick=e=>{const b=e.target.closest('[data-wk]');if(!b)return;const k=+b.dataset.wk;if(editing!==null&&!edTop){editing=null;draft=null}wSel=wSel===k?null:k;renderWeeks()};
   if(editing!==null){if(!edTop)$('#dweeks').open=true;$('#f-auto').onclick=autoCalc;$('#f-cancel').onclick=()=>{editing=null;draft=null;edTop=0;renderWeeks()};
-    $('#f-pick').onclick=e=>{const bt=e.target.closest('[data-pk]');if(!bt)return;const n=bt.dataset.pk,pl=names($('#f-pl').value),i=pl.indexOf(n);if(i<0)pl.push(n);else pl.splice(i,1);$('#f-pl').value=pl.join(' ');renderRows();autoCalc()};
+    $('#f-pick').onclick=e=>{const mk=e.target.closest('[data-mk]');if(mk){const n=mk.dataset.mk,lv=names($('#f-lv').value),j=lv.indexOf(n);if(j<0)lv.push(n);else lv.splice(j,1);$('#f-lv').value=lv.join(' ');renderRows();autoCalc();return}const bt=e.target.closest('[data-pk]');if(!bt)return;const n=bt.dataset.pk,pl=names($('#f-pl').value),i=pl.indexOf(n);if(i<0)pl.push(n);else pl.splice(i,1);$('#f-pl').value=pl.join(' ');renderRows();autoCalc()};
     $('#f-save').onclick=saveWeek;$('#f-pl').oninput=()=>{renderRows();warnNames(readForm())};
     howD={...((draft&&draft.how)||{})};renderRows();$('#f-rows').onclick=e=>{const bt=e.target.closest('[data-how]');if(!bt)return;howD[bt.dataset.p]=bt.dataset.how;renderRows();autoCalc()};$('#f-tubes').oninput=e=>{$('#f-balls').value=(+e.target.value||0)*TUBE||''}}
 }
