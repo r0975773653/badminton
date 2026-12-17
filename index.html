@@ -112,7 +112,7 @@ details.lsec{background:var(--card);border-radius:14px;padding:2px 14px;margin-t
 details.lsec .card{background:var(--bg)}details.lsec .lr{margin:4px 0 0}details.lsec .flow>div{background:var(--bg,#f3f5f8)}
 .rec{display:flex;gap:8px;align-items:center;margin-bottom:10px}.rec select{flex:none;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px;font-weight:800}.rec button{flex:1;min-height:48px;font-size:17px}
 .me{background:var(--card);border-radius:16px;padding:12px 14px;margin-bottom:10px}.me h2{margin:0 0 6px;font-size:16px}.me .pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:10px 6px;justify-items:center}.me .pick button{width:52px;height:52px;border-radius:50%;border:0;color:#fff;font-weight:900;font-size:19px;padding:0;overflow:hidden;white-space:nowrap;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}.me .pick .o{background:#e5484d}.me .pick .p{background:#1a9e5c}.me .pick .m{background:#3d6fd8}.me .pick .z{background:#aeb6c2}.me .pick button.on{outline:3px solid var(--ink);outline-offset:2px}.me .pick button small{font-size:12px}.me .lg{display:flex;gap:10px;font-size:12px;color:var(--mute);margin:8px 0 0}.me .lg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:3px}
-.me{position:relative}.mclose{float:right;margin-top:14px;min-height:36px;padding:2px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-weight:800;font-size:14px}.me .st{font-size:24px;font-weight:900;margin:10px 0 2px}.me .st.pos{color:#1a9e5c}.me .st.neg{color:#e5484d}.me .who{margin-top:4px}
+.me{position:relative}.mclose{float:right;margin-top:14px;min-height:36px;padding:2px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-weight:800;font-size:14px}.wdots{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:8px 6px;justify-items:center;margin-bottom:6px}.wdots button{position:relative;width:50px;height:50px;border-radius:50%;border:0;padding:0;background:#c9ced6;color:#fff;font-weight:900;font-size:17px;line-height:1;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}.wdots button small{font-size:11px;font-weight:700;opacity:.85}.wdots button.done{background:#1a9e5c}.wdots button.on{outline:3px solid var(--ink);outline-offset:2px}.wdots em{position:absolute;top:-3px;right:-3px;width:18px;height:18px;border-radius:50%;background:#f59e0b;color:#fff;font-style:normal;font-size:12px;line-height:18px}#weeks .card{background:var(--bg)}.me .st{font-size:24px;font-weight:900;margin:10px 0 2px}.me .st.pos{color:#1a9e5c}.me .st.neg{color:#e5484d}.me .who{margin-top:4px}
 .fpick{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 2px}.fpick button{min-height:34px;min-width:40px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:700}.fpick button.on{background:#1463ff;border-color:#1463ff;color:#fff}
 .who{margin-top:8px}.who table{width:100%;border-collapse:collapse;font-size:14px}.who td{padding:6px 4px;border-top:1px solid var(--line)}.who td:last-child{text-align:right;font-weight:800}.accts div[data-who]{cursor:pointer}.accts div.sel{outline:2px solid #1463ff}
 .wk .chk{color:#c2410c;font-size:13px;font-weight:700}
@@ -312,7 +312,7 @@ ul.rules{padding-left:20px;margin:0}ul.rules li{margin:4px 0}
     <div class="cmd"><input id="cmd" aria-label="快速記帳" placeholder="本週：臨打 全 丹、請假 芽、存放 全+3"><button class="pri" id="cmdgo">帶入</button></div>
     <div id="cmdmsg" class="warnt"></div>
     <div id="laccts" hidden></div>
-    <details class="lineup lsec" id="dweeks"><summary>每週紀錄 <span class="note" id="wsum" style="font-weight:400;margin-left:6px"></span></summary><div id="weeks"></div></details>
+    <div class="me" id="dweeks"><h2>每週紀錄 <span class="note" id="wsum" style="font-weight:400;margin-left:6px"></span></h2><div class="wdots" id="wdots"></div><div id="weeks"></div></div>
     <details class="lineup lsec"><summary>收支明細</summary><div id="lflow"></div></details>
     <details class="lineup lsec"><summary>規則</summary><div id="lrules"></div></details>
     <details class="lineup lsec"><summary>季末結算・公告</summary>
@@ -513,7 +513,7 @@ function personLog(n){const out=[];let run=null;
   return out.reverse()}
 function renderWho(n){const el=$('#lwho');if(!el)return;if(!n){el.innerHTML='';return}const L=personLog(n);
   el.innerHTML=`<div class="card who"><div style="display:flex;justify-content:space-between"><b>${esc(n)} 的金流</b><span class="note">點卡片收起</span></div><table>${L.map(([d,t,a,v])=>`<tr><td>${esc(md(d))}</td><td>${esc(t)}</td><td>${a?'+'+fmt(a):''}</td><td class="note" style="font-weight:400">${v>0?'剩 '+v:v<0?'欠 '+(-v):''}</td></tr>`).join('')||'<tr><td>沒有紀錄</td></tr>'}</table></div>`}
-let whoSel=null,recSel=null,edTop=0,meSel=null,mePick=0;
+let wSel=null,whoSel=null,recSel=null,edTop=0,meSel=null,mePick=0;
 function renderLedgerTop(){
   const s=S();if(!s)return;
   const acct=s.account||'';
@@ -570,7 +570,10 @@ function renderWeeks(){
   let ri=s.weeks.length-1;while(ri>0&&s.weeks[ri].date>t)ri--;if(recSel==null||!s.weeks[recSel])recSel=ri;
   $('#lrec').innerHTML=edTop&&editing!==null?editForm(s,editing):`<div class="rec"><select id="recw" aria-label="哪一週">${s.weeks.map((w,i)=>`<option value="${i}" ${i===recSel?'selected':''}>${esc(md(w.date))}（一）${hasData(w)?'✓':''}</option>`).join('')}</select><button class="pri" id="recgo">＋ 記這週</button></div>`;
   if(!(edTop&&editing!==null)){$('#recw').onchange=e=>recSel=+e.target.value;$('#recgo').onclick=()=>{edTop=1;editing=recSel;draft=structuredClone(S().weeks[editing]);renderWeeks();$('#ed').scrollIntoView({block:'start'})}}
-  $('#weeks').innerHTML=s.weeks.map((w,i)=>[w,i]).filter(([w,i])=>(hasData(w)||i===nextIdx||editing===i)&&!(edTop&&editing===i)).reverse().map(([w,i])=>weekCard(s,w,i,nextIdx)).join('')||'<p class="note">這季還沒有紀錄</p>';
+  if(editing!==null&&!edTop)wSel=editing;if(wSel!=null&&!s.weeks[wSel])wSel=null;
+  $('#wdots').innerHTML=s.weeks.map((w,i)=>{const [,m,d]=w.date.split('-');return `<button data-wk="${i}" class="${w.date<=t?'done':''} ${i===wSel?'on':''}">${hasData(w)&&needCheck(s,i)?'<em>!</em>':''}<small>${+m}/</small>${+d}</button>`}).join('');
+  $('#weeks').innerHTML=wSel==null||(edTop&&editing===wSel)?'':weekCard(s,s.weeks[wSel],wSel,nextIdx);
+  $('#wdots').onclick=e=>{const b=e.target.closest('[data-wk]');if(!b)return;const k=+b.dataset.wk;if(editing!==null&&!edTop){editing=null;draft=null}wSel=wSel===k?null:k;renderWeeks()};
   if(editing!==null){if(!edTop)$('#dweeks').open=true;$('#f-auto').onclick=autoCalc;$('#f-cancel').onclick=()=>{editing=null;draft=null;edTop=0;renderWeeks()};
     $('#f-pick').onclick=e=>{const bt=e.target.closest('[data-pk]');if(!bt)return;const n=bt.dataset.pk,pl=names($('#f-pl').value),i=pl.indexOf(n);if(i<0)pl.push(n);else pl.splice(i,1);$('#f-pl').value=pl.join(' ');renderRows();autoCalc()};
     $('#f-save').onclick=saveWeek;$('#f-pl').oninput=()=>{renderRows();warnNames(readForm())};
@@ -663,7 +666,7 @@ function hit(){
   anim=requestAnimationFrame(step);
 }
 $('#court').addEventListener('click',hit);
-$('#tl').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;location.hash='ledger';$('#dweeks').open=true;setTimeout(()=>document.querySelectorAll('#weeks .card')[+b.dataset.go]?.scrollIntoView({behavior:'smooth',block:'center'}),50)});
+$('#tl').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;location.hash='ledger';wSel=+b.dataset.go;renderWeeks();setTimeout(()=>document.querySelector('#weeks .card')?.scrollIntoView({behavior:'smooth',block:'center'}),50)});
 $('#ghero').onclick=()=>{const g=$('#gpick');g.hidden=!g.hidden;$('#ghero').textContent=g.hidden?'▶ 開始':'選一個模式'};
 $('#draw').onclick=()=>{
   const s=S();if(!s)return;const i=focusIdx(s),r=roster(s,i).map(x=>x.n);
