@@ -102,6 +102,14 @@ header{padding-bottom:12px!important}
 .flow{display:grid;grid-template-columns:1fr 1fr;gap:8px}.flow>div{background:var(--card);border-radius:14px;padding:12px}.flow h3{margin:0 0 6px;font-size:15px}.flow .ln{display:flex;justify-content:space-between;gap:6px;font-size:14px;padding:3px 0;border-top:1px dashed var(--line)}.flow .ln:first-of-type{border-top:0}.flow .tot{font-weight:800;border-top:1.5px solid var(--ink)!important;margin-top:4px}
 @media(max-width:420px){.flow{grid-template-columns:1fr}}
 .frows .fr{display:grid;grid-template-columns:52px 1fr;align-items:center;gap:6px;padding:5px 0;border-top:1px dashed var(--line)}.frows .fr>div{display:flex;gap:4px;flex-wrap:wrap}.frows button{min-height:34px;padding:2px 8px;flex:1;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-size:13px;font-weight:700;color:var(--ink)}.frows button.on{background:#1463ff;border-color:#1463ff;color:#fff}
+.lsum{position:relative;background:linear-gradient(160deg,#0f7a4b,#1fa865);color:#fff;border-radius:18px;padding:14px 16px;margin-bottom:12px}
+.lsum select{position:absolute;top:10px;right:10px;border:0;background:rgba(255,255,255,.2);color:#fff;border-radius:999px;padding:4px 10px;min-height:34px;font-weight:800}.lsum select option{color:#14181f}
+#kpi span{font-size:13px;opacity:.85}#kpi b{display:block;font-size:34px;font-weight:900;line-height:1.15}#kpi small{font-size:13px;opacity:.9}
+#lacct{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.22);font-size:14px}#lacct b{letter-spacing:.4px}#lacct button{margin-left:auto;min-height:32px;padding:2px 14px;border-radius:999px;border:0;background:#fff;color:#0f7a4b;font-weight:800;font-size:13px}
+#lacc{background:var(--card);border-radius:14px;padding:4px 14px 8px;margin-top:10px}#lacc h3{margin:6px 0 2px;font-size:13px;color:var(--mute)}#lacct[hidden]{display:none}.lrow{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--line);cursor:pointer;font-size:15px}.lrow:first-of-type{border-top:0}.lrow.sel b{color:#1463ff}.lrow .pos{color:#1a9e5c;font-weight:800}.lrow .neg{color:#e5484d;font-weight:800}
+.lzero{margin-top:4px;font-size:13px;color:var(--mute)}.lzero span{cursor:pointer;text-decoration:underline dotted;margin-right:6px}
+details.lsec{background:var(--card);border-radius:14px;padding:2px 14px;margin-top:10px}details.lsec[open]{padding-bottom:12px}details.lsec summary{font-size:16px;color:var(--ink)}
+details.lsec .card{background:var(--bg)}details.lsec .lr{margin:4px 0 0}details.lsec .flow>div{background:var(--bg,#f3f5f8)}
 .who{margin-top:8px}.who table{width:100%;border-collapse:collapse;font-size:14px}.who td{padding:6px 4px;border-top:1px solid var(--line)}.who td:last-child{text-align:right;font-weight:800}.accts div[data-who]{cursor:pointer}.accts div.sel{outline:2px solid #1463ff}
 .wk .chk{color:#c2410c;font-size:13px;font-weight:700}
 .grp{margin:0 -16px 14px;position:relative}.grp canvas{display:block;width:100%;height:auto}
@@ -215,7 +223,7 @@ td.n,th.n{text-align:right}
 .ttl{display:inline-block;font-size:11px;font-weight:800;padding:0 6px;border-radius:6px;background:#14181f;color:#ffd84d;margin-left:4px;vertical-align:2px}
 body[data-guest] nav a:not([data-t=play]),body[data-guest] #lobby,body[data-guest] #board,body[data-guest] #board~*,body[data-guest] #t-play>h2,body[data-guest] #t-play>p.note{display:none!important}
 body[data-guest] nav,body[data-guest] #season{display:none}
-body[data-site] label[for=cmd],body[data-site] .cmd,body[data-site] #cmdmsg,body[data-site] #newseason,body[data-site] #savesetup,body[data-site] [data-edit]{display:none!important}
+body[data-site] .cmd,body[data-site] #cmdmsg,body[data-site] #newseason,body[data-site] #savesetup,body[data-site] [data-edit]{display:none!important}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{display:inline-flex;align-items:center;gap:2px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 2px 2px 10px;font-weight:700}.chips span.lg{border-color:var(--main)}.chips button{min-height:32px;width:32px;padding:0;border-radius:50%;background:none;color:var(--mute)}
 body[data-guest] #rost{display:none}
 #rost [hidden],#ce [hidden]{display:none!important}
@@ -225,7 +233,7 @@ body[data-guest] #rost{display:none}
 .gsel{margin:4px 0 2px;min-height:32px;padding:2px 8px;border-radius:8px;border:1px solid #c9ced6;background:#f4f7ff;color:#0a5cff;font-weight:700;font-size:13px}.pc .sm.del{background:#fff;color:#e6261f;border:1px solid #e6261f}
 .gm select,.gsel{font-family:Figtree,"PingFang TC","Noto Sans TC",sans-serif}
 .cs-grid button span,.cs-pt,.pc>div>div:first-child>b,.chips span,.gm label{font-family:'Yuji Boku',serif;font-weight:400}.cs-grid button span{font-size:13px}.cs-pt{font-size:15px}
-details.setupx{margin-top:18px;border-top:1px solid var(--line);padding-top:4px}details.setupx summary{font-size:17px;color:var(--ink)}
+details.setupx{margin-bottom:12px}
 ul.rules{padding-left:20px;margin:0}ul.rules li{margin:4px 0}
 .note{font-size:13px;color:var(--mute)}
 @media(prefers-reduced-motion:no-preference){button{transition:filter .15s}button:active{filter:brightness(.9)}}
@@ -293,27 +301,22 @@ ul.rules{padding-left:20px;margin:0}ul.rules li{margin:4px 0}
     <div id="cards"></div>
   </section>
   <section id="t-ledger">
-    <div id="lrules"></div>
+    <div class="lsum"><select id="season" aria-label="季別"></select><div id="kpi"></div><div id="lacct"></div></div>
     <div id="lnow"></div>
-    <div class="seabar"><span>季別</span><select id="season" aria-label="季別"></select></div>
-    <div class="kpi" id="kpi"></div>
-    <label for="cmd">快速記帳</label>
-    <div class="cmd"><input id="cmd" placeholder="本週：臨打 全 丹、請假 芽、存放 全+3"><button class="pri" id="cmdgo">帶入</button></div>
+    <div class="cmd"><input id="cmd" aria-label="快速記帳" placeholder="本週：臨打 全 丹、請假 芽、存放 全+3"><button class="pri" id="cmdgo">帶入</button></div>
     <div id="cmdmsg" class="warnt"></div>
     <div id="laccts"></div>
-    <div id="lflow"></div>
-    <h2>每週紀錄 <span class="note" style="font-weight:400">新的在上</span></h2>
-    <div id="weeks"></div>
-    <h2>季末結算</h2>
-    <div class="card">
-      <input id="keep" type="hidden" value="0">
-      <p id="split" style="margin:10px 0 0"></p>
-      <p class="fun" id="funstat"></p>
-    </div>
+    <details class="lineup lsec" id="dweeks"><summary>每週紀錄 <span class="note" id="wsum" style="font-weight:400;margin-left:6px"></span></summary><div id="weeks"></div></details>
+    <details class="lineup lsec"><summary>收支明細</summary><div id="lflow"></div></details>
+    <details class="lineup lsec"><summary>規則</summary><div id="lrules"></div></details>
+    <details class="lineup lsec"><summary>季末結算・公告</summary>
+    <input id="keep" type="hidden" value="0">
+    <p id="split" style="margin:4px 0 0"></p>
+    <p class="fun" id="funstat"></p>
     <pre id="ann"></pre>
     <div class="btns"><button class="pri" id="copy">複製公告</button><button id="newseason">建立下一季</button></div>
-    <p class="note">結算是建議，確認後再公告。</p>
-    <details class="lineup setupx"><summary>季設定・加租試算・規則</summary>
+    <p class="note">結算是建議，確認後再公告。</p></details>
+    <details class="lineup lsec setupx"><summary>季設定・加租試算</summary>
     <h2>季租名單</h2>
     <p class="note">一行一人：暱稱 全名 季租金額，例如「白 小白 4650」</p>
     <textarea id="members" rows="6"></textarea>
@@ -407,7 +410,7 @@ function weekCard(s,w,i,nextIdx){
     <div>${d?`
       ${(w.players||[]).length?`<div class="row">臨打 ${chips(w.players)}</div>`:''}
       ${(w.leave||[]).length?`<div class="row">請假 ${chips(w.leave)}</div>`:''}
-      ${(w.cover||[]).length?`<div class="row">請假抵 ${chips(w.cover)}</div>`:''}
+      ${(w.cover||[]).length?`<div class="row">季租讓名額 ${chips(w.cover)}</div>`:''}
       ${(w.owe||[]).length?`<div class="row">先欠 ${chips(w.owe)}</div>`:''}
       ${w.balls?`<div class="row">買球 <b>${w.bdate?md(w.bdate)+' ':''}${w.tubes?w.tubes+' 桶 ':''}${fmt(w.balls)}</b></div>`:''}
       ${needCheck(s,i)?`<div class="row chk">⚠ 臨打人數和收到的錢對不上，待核對</div>`:''}
@@ -465,7 +468,7 @@ function autoCalc(){
   for(const [k,v] of Object.entries(tp)){b[k]=(b[k]||0)+v;cash+=v*FEE;nb[k]=b[k];lines.push(`${k} 預付 ${v} 次 +${fmt(v*FEE)}`)}
   for(const p of w.players){
     const k=w.how[p];
-    if(k==='cover'){lines.push(`${p} 請假抵`);continue}
+    if(k==='cover'){lines.push(`${p} 用季租讓的名額`);continue}
     if(k==='owe'){b[p]=(b[p]||0)-1;nb[p]=b[p];lines.push(`${p} 先欠（${b[p]}）`);continue}
     if(k==='pre'&&(b[p]||0)>0){b[p]--;nb[p]=b[p];lines.push(`${p} 扣預繳（剩 ${b[p]}）`)}
     else{cash+=FEE;lines.push(`${p} 付 250`)}
@@ -484,7 +487,7 @@ function known(s){const k=new Set((s.members||[]).map(m=>m.n));Object.keys(s.sta
 function warnNames(w){const k=known(S()),nw=[...w.players,...w.leave,...w.cover,...Object.keys(parseTop(w.topup))].filter(n=>!k.has(n));
   $('#f-warn').textContent=nw.length?`新名字：${[...new Set(nw)].join('、')}，確認拼法再存`:''}
 
-const HOW=[['cash','付現'],['pre','用預繳'],['owe','先欠'],['cover','請假抵']];let howD={};
+const HOW=[['cash','付現'],['pre','用預繳'],['owe','先欠'],['cover','季租讓']];let howD={};
 function howOf(p){if(howD[p])return howD[p];const cv=names(($('#f-cv')||{}).value),ow=names(($('#f-ow')||{}).value);if(cv.includes(p))return 'cover';if(ow.includes(p))return 'owe';const b=balBefore(S(),editing);return (b[p]||0)>0?'pre':'cash'}
 function renderRows(){const el=$('#f-rows');if(!el)return;const pl=names($('#f-pl').value),b=balBefore(S(),editing);
   el.innerHTML=pl.map(p=>{const k=howOf(p),v=b[p]||0;return `<div class="fr"><span><b>${esc(p)}</b><small class="note" style="display:block">${v>0?'預繳 '+v:v<0?'欠 '+(-v):''}</small></span><div>${HOW.map(([c,t])=>`<button type="button" class="${k===c?'on':''}" data-how="${c}" data-p="${esc(p)}">${t}</button>`).join('')}</div></div>`}).join('')||'<p class="note">先在上面填臨打者</p>';
@@ -497,7 +500,7 @@ function personLog(n){const out=[];let run=null;
       let k=null;if(pl){k=(w.how||{})[n]||((w.cover||[]).includes(n)?'cover':(w.owe||[]).includes(n)?'owe':nv<pv?'pre':'cash')}
       const extra=nv-pv+(k==='pre'||k==='owe'?1:0);
       if(tp)out.push([w.date,`預繳／還款 ${tp} 次`,tp*FEE,nv]);else if(extra>0)out.push([w.date,`預繳 ${extra} 次`,extra*FEE,nv]);else if(extra<0)out.push([w.date,(w.owe||[]).includes(n)?`之前欠 ${-extra} 次（補登）`:`扣預繳 ${-extra} 次（名單沒記）`,0,nv]);
-      if(pl){const chk=k==='cash'&&needCheck(s,i);out.push([w.date,{cash:chk?'臨打（付款待核對）':'臨打・付現',pre:'臨打・用預繳',owe:'臨打・先欠',cover:'臨打・請假抵'}[k],k==='cash'&&!chk?FEE:0,nv])}});
+      if(pl){const chk=k==='cash'&&needCheck(s,i);out.push([w.date,{cash:chk?'臨打（付款待核對）':'臨打・付現',pre:'臨打・用預繳',owe:'臨打・先欠',cover:'臨打・季租讓（免付）'}[k],k==='cash'&&!chk?FEE:0,nv])}});
     run=b[n]||0}
   return out.reverse()}
 function renderWho(n){const el=$('#lwho');if(!el)return;if(!n){el.innerHTML='';return}const L=personLog(n);
@@ -506,48 +509,47 @@ let whoSel=null;
 function renderLedgerTop(){
   const s=S();if(!s)return;
   const acct=s.account||'';
-  $('#lrules').innerHTML=`<div class="lr"><h2>規則</h2><table>
+  $('#lrules').innerHTML=`<div class="lr"><table>
     <tr><td>時間</td><td>每週一・A 場 17:00–19:00・B 場 18:00–20:00</td></tr>
     <tr><td>誰打</td><td>17–18 固定四人（白詹芽畢）<br>18–20 季租五人＋當天臨打</td></tr>
     <tr><td>場地費</td><td>17–18 每小時 350・18–20 每小時 450</td></tr>
     <tr><td>人數</td><td>18–20 每天最多 <b>${CAP}</b> 人（含季租），額滿候補</td></tr>
     <tr><td>報名</td><td>LINE 群組先講先贏（看訊息時間）</td></tr>
     <tr><td>費用</td><td>季租一次繳清・臨打每次 ${FEE}，可預繳、可先欠</td></tr>
-    ${acct?`<tr><td>匯款</td><td><div class="acct"><b>${esc(acct)}</b><button id="lcopy">複製</button></div></td></tr>`:''}
-  </table><ul><li>請假提前 3 天說；請假名額可抵臨打</li><li>季末結餘由管帳的人保管（先確保管帳的人不虧損），帶入下一季當買球費</li></ul></div>`;
+  </table><ul><li>季租的人不來，可把該週名額「讓」給一位臨打，那位臨打免付（請提前 3 天說）</li><li>季末結餘由管帳的人保管（先確保管帳的人不虧損），帶入下一季當買球費</li></ul></div>`;
+  $('#lacct').innerHTML=acct?`<span>匯款</span><b>${esc(acct)}</b><button id="lcopy">複製</button>`:'';$('#lacct').hidden=!acct;
   const cb=$('#lcopy');if(cb)cb.onclick=async()=>{const num=(acct.match(/[\d-]{6,}/)||[acct])[0];try{await navigator.clipboard.writeText(num);cb.textContent='已複製'}catch{cb.textContent=num}setTimeout(()=>cb.textContent='複製',1800)};
   // 本週名單
   const t=today();let i=s.weeks.findIndex(w=>w.date>=addDays(t,-0));if(i<0)i=s.weeks.length-1;const w=s.weeks[i]||{date:t};
   const lv=w.leave||[],mem=(s.members||[]).map(m=>m.n).filter(n=>!lv.includes(n)),pl=(w.players||[]).filter(p=>!mem.includes(p));
   const room=Math.max(0,CAP-mem.length),inn=pl.slice(0,room),wait=pl.slice(room),left=Math.max(0,room-inn.length);
-  $('#lnow').innerHTML=`<div class="card now"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2 style="margin:0">${esc(md(w.date))}（一）名單</h2><b>${mem.length+inn.length}/${CAP}</b></div>
+  const ch=(n,c)=>`<span class="chip ${c}">${esc(n)}</span>`;
+  $('#lnow').innerHTML=`<div class="card now"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>${esc(md(w.date))}（一）</b><b>${mem.length+inn.length}/${CAP}</b></div>
     <div class="slots">${Array.from({length:CAP},(_,k)=>`<i class="${k<mem.length?'m':k<mem.length+inn.length?'t':''}"></i>`).join('')}</div>
-    <div class="row">季租 ${mem.map(n=>`<span class="chip">${esc(n)}</span>`).join('')}${lv.length?`<span class="note">　請假：${lv.map(esc).join('、')}</span>`:''}</div>
-    <div class="row">臨打 ${inn.length?inn.map((n,k)=>`<span class="chip">${k+1}. ${esc(n)}</span>`).join(''):'<span class="note">還沒有人報名</span>'}</div>
-    ${wait.length?`<div class="row wait">候補 ${wait.map((n,k)=>`<span class="chip">${k+1}. ${esc(n)}</span>`).join('')}</div>`:''}
-    <p class="note" style="margin:6px 0 0">${left?`還有 <b>${left}</b> 個臨打名額，LINE 群先講先贏`:'名額已滿，之後報名的排候補'}</p></div>`;
+    <div class="row">${mem.map(n=>ch(n,'m')).join('')}${inn.map(n=>ch(n,'t')).join('')}${wait.map(n=>ch(n,'w')).join('')}</div>
+    <p class="note" style="margin:6px 0 0">${lv.length?`請假 ${lv.map(esc).join('、')}・`:''}${wait.length?`候補 ${wait.length} 人・`:''}${left?`剩 <b>${left}</b> 名額，LINE 先講先贏`:'已額滿，之後排候補'}</p></div>`;
   // 每人帳戶
   const b=endBal(s),memSet=new Set((s.members||[]).map(m=>m.n)),cnt={};
   for(const x of s.weeks)for(const p of x.players||[])if(!memSet.has(p))cnt[p]=(cnt[p]||0)+1;
   const ppl=[...new Set([...Object.keys(cnt),...Object.keys(b)])].filter(n=>!memSet.has(n)&&((b[n]||0)!==0||cnt[n])).sort((x,y)=>((b[y]||0)<0)-((b[x]||0)<0)||(b[y]||0)-(b[x]||0)||(cnt[y]||0)-(cnt[x]||0));
-  $('#laccts').innerHTML=`<h2>臨打帳戶 <span class="note" style="font-weight:400">點名字看每一筆金流・餘額會帶到下一季</span></h2>
-    <div class="accts" id="lacc">${ppl.map(n=>{const v=b[n]||0;return `<div data-who="${esc(n)}" class="${whoSel===n?'sel':''}"><b>${esc(n)}</b><span class="${v>0?'pos':v<0?'neg':'zero'}">${v>0?`預繳剩 ${v} 次`:v<0?`欠 ${-v} 次（${fmt(-v*FEE)}）`:'結清'}</span><div class="note">本季來 ${cnt[n]||0} 次</div></div>`}).join('')}</div>
-    <div id="lwho"></div>
-    <h2 style="margin-top:14px">季租</h2><div class="accts">${(s.members||[]).map(m=>`<div><b>${esc(m.n)}</b><span class="pos">${fmt(m.fee)}</span><div class="note">一次繳清</div></div>`).join('')}</div>`;
+  const nz=ppl.filter(n=>(b[n]||0)!==0),zr=ppl.filter(n=>!(b[n]||0));
+  $('#laccts').innerHTML=`<div id="lacc"><h3>臨打帳戶・點名字看明細</h3>${nz.map(n=>{const v=b[n];return `<div class="lrow ${whoSel===n?'sel':''}" data-who="${esc(n)}"><b>${esc(n)}</b><span class="${v>0?'pos':'neg'}">${v>0?`預繳 ${v} 次`:`欠 ${-v} 次・${fmt(-v*FEE)}`}</span></div>`}).join('')}
+    ${zr.length?`<div class="lzero">已結清：${zr.map(n=>`<span data-who="${esc(n)}">${esc(n)}</span>`).join('')}</div>`:''}</div><div id="lwho"></div>`;
   renderWho(whoSel);$('#lacc').onclick=e=>{const d=e.target.closest('[data-who]');if(!d)return;whoSel=whoSel===d.dataset.who?null:d.dataset.who;renderLedgerTop();if(whoSel)$('#lwho').scrollIntoView({block:'nearest',behavior:'smooth'})};
   // 收支明細
   const tt=totals(s),fees=tt.fees,cash=tt.cash,balls=s.weeks.filter(x=>+x.balls),ex=s.weeks.filter(x=>+x.extra);
   const L=(a,v,c='')=>`<div class="ln ${c}"><span>${a}</span><b>${fmt(v)}</b></div>`;
-  $('#lflow').innerHTML=`<h2>收支明細</h2><div class="flow">
+  $('#lflow').innerHTML=`<div class="flow">
     <div><h3 style="color:#1a9e5c">收入</h3>${tt.carry?L('上季結餘帶入',tt.carry):''}${L('季租（一次性）',fees)}${L('臨打（逐週）',cash)}${L('合計',tt.inc,'tot')}</div>
     <div><h3 style="color:#e5484d">支出</h3>${L('場地費（固定）',+s.court||0)}${balls.length?balls.map(x=>L(`買球 ${md(x.bdate||x.date)}${x.tubes?'・'+x.tubes+' 桶':''}`,+x.balls)).join(''):L('買球',0)}${ex.length?L(`臨時加租（${ex.length} 次）`,ex.reduce((a,x)=>a+(+x.extra),0)):''}${L('合計',tt.out,'tot')}</div>
-  </div><div class="card" style="margin-top:8px;text-align:center"><span class="note">本季結餘</span><div style="font-size:26px;font-weight:900;color:${tt.net>=0?'#1a9e5c':'#e5484d'}">${fmt(tt.net)}</div><span class="note">季末帶入下一季，先用在買球等支出</span></div>${s.courtNote?`<p class="note">場地費算法：${esc(s.courtNote)}</p>`:''}`;
+  </div><p class="note">季租：${(s.members||[]).map(m=>esc(m.n)+' '+fmt(m.fee)).join('・')}</p>${s.courtNote?`<p class="note">場地費算法：${esc(s.courtNote)}</p>`:''}`;
 }
 function renderWeeks(){
   const s=S();if(!s)return;
   const t=today();let nextIdx=s.weeks.findIndex(w=>!hasData(w)&&w.date>=addDays(t,-6));
+  const nc=s.weeks.filter((w,i)=>hasData(w)&&needCheck(s,i)).length,nd=s.weeks.filter(hasData).length;$('#wsum').textContent=`${nd} 週${nc?`・${nc} 週待核對`:''}`;
   $('#weeks').innerHTML=s.weeks.map((w,i)=>[w,i]).filter(([w,i])=>hasData(w)||i===nextIdx||editing===i).reverse().map(([w,i])=>weekCard(s,w,i,nextIdx)).join('')||'<p class="note">這季還沒有紀錄</p>';
-  if(editing!==null){$('#f-auto').onclick=autoCalc;$('#f-cancel').onclick=()=>{editing=null;draft=null;renderWeeks()};
+  if(editing!==null){$('#dweeks').open=true;$('#f-auto').onclick=autoCalc;$('#f-cancel').onclick=()=>{editing=null;draft=null;renderWeeks()};
     $('#f-save').onclick=saveWeek;$('#f-pl').oninput=()=>{renderRows();warnNames(readForm())};
     howD={...((draft&&draft.how)||{})};renderRows();$('#f-rows').onclick=e=>{const bt=e.target.closest('[data-how]');if(!bt)return;howD[bt.dataset.p]=bt.dataset.how;renderRows();autoCalc()};$('#f-tubes').oninput=e=>{$('#f-balls').value=(+e.target.value||0)*TUBE||''}}
 }
@@ -570,7 +572,7 @@ function attendance(s){
 
 function renderSettle(){
   const s=S();if(!s)return;const t=totals(s);
-  $('#kpi').innerHTML=[['總收入',t.inc],['總支出',t.out],['結餘',t.net]].map(([a,b])=>`<div><span>${a}</span><b>${fmt(b)}</b></div>`).join('');
+  $('#kpi').innerHTML=`<span>${esc(s.id)} 結餘・帶入下一季買球</span><b>${fmt(t.net)}</b><small>收入 ${fmt(t.inc)}・支出 ${fmt(t.out)}</small>`;
   const keep=+$('#keep').value||0,n=(s.members||[]).length||1,rest=t.net-keep,each=Math.floor(Math.max(0,rest)/n);
   $('#split').innerHTML=`本季結餘 <b>${fmt(t.net)}</b> 全部帶入 <b>${esc(nextId(s.id))}</b>，先用在買球等支出`;
   const {r,held}=attendance(s);
@@ -586,7 +588,7 @@ function renderSettle(){
 【${nid} 季租】${ns?'':'（沿用本季名單，待確認）'}
 ${nm.map(m=>`${m.full||m.n} ${fmt(m.fee)}`).join('\n')}
 請一次繳清至 ${s.account||'（帳戶）'}
-臨打每次 250，可預付累計；請假請提前 3 天說`;
+臨打每次 250，可預付累計；季租不來可讓名額給一位臨打（免付），請提前 3 天說`;
 }
 function nextId(id){const m=/^(\d\d)Q(\d)$/.exec(id);if(!m)return id+'+1';let y=+m[1],q=+m[2]+1;if(q>4){q=1;y++}return y+'Q'+q}
 
@@ -638,7 +640,7 @@ function hit(){
   anim=requestAnimationFrame(step);
 }
 $('#court').addEventListener('click',hit);
-$('#tl').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;location.hash='ledger';setTimeout(()=>document.querySelectorAll('#weeks .card')[+b.dataset.go]?.scrollIntoView({behavior:'smooth',block:'center'}),50)});
+$('#tl').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;location.hash='ledger';$('#dweeks').open=true;setTimeout(()=>document.querySelectorAll('#weeks .card')[+b.dataset.go]?.scrollIntoView({behavior:'smooth',block:'center'}),50)});
 $('#ghero').onclick=()=>{const g=$('#gpick');g.hidden=!g.hidden;$('#ghero').textContent=g.hidden?'▶ 開始':'選一個模式'};
 $('#draw').onclick=()=>{
   const s=S();if(!s)return;const i=focusIdx(s),r=roster(s,i).map(x=>x.n);
