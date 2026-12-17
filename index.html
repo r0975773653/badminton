@@ -503,7 +503,7 @@ function personLog(n){const out=[];let run=null;
     s.weeks.forEach((w,i)=>{const pv=b[n]||0;Object.assign(b,w.bal||{});const tp=parseTop(w.topup)[n]||0,nv=b[n]||0,pl=(w.players||[]).includes(n);
       let k=null;if(pl){k=(w.how||{})[n]||((w.cover||[]).includes(n)?'cover':(w.owe||[]).includes(n)?'owe':nv<pv?'pre':'cash')}
       const extra=nv-pv+(k==='pre'||k==='owe'?1:0);
-      if(tp)out.push([w.date,`預繳／還款 ${tp} 次`,tp*FEE,nv]);else if(extra>0)out.push([w.date,`預繳 ${extra} 次`,extra*FEE,nv]);else if(extra<0){const by=Object.keys(w.how||{}).filter(k=>w.how[k]==='by'&&k!==n);out.push([w.date,by.length?`代付 ${by.join('、')}（扣預繳 ${-extra} 次）`:(w.owe||[]).includes(n)?`之前欠 ${-extra} 次（補登）`:`扣預繳 ${-extra} 次（名單沒記）`,0,nv])}
+      if(tp)out.push([w.date,pv<0?`補繳 ${tp} 次`:`預繳 ${tp} 次`,tp*FEE,nv]);else if(extra>0)out.push([w.date,`預繳 ${extra} 次`,extra*FEE,nv]);else if(extra<0){const by=Object.keys(w.how||{}).filter(k=>w.how[k]==='by'&&k!==n);out.push([w.date,by.length?`代付 ${by.join('、')}（扣預繳 ${-extra} 次）`:(w.owe||[]).includes(n)?`之前欠 ${-extra} 次（補登）`:`扣預繳 ${-extra} 次（名單沒記）`,0,nv])}
       if(pl){const chk=(k==='cash'||k==='xfer')&&needCheck(s,i);out.push([w.date,{cash:chk?'臨打（付款待核對）':'臨打・現金',xfer:chk?'臨打（付款待核對）':'臨打・轉帳',by:'臨打・別人代付',pre:'臨打・用預繳',owe:'臨打・先欠',cover:'臨打・季租讓（免付）'}[k],(k==='cash'||k==='xfer')&&!chk?FEE:0,nv])}});
     run=b[n]||0}
   return out.reverse()}
