@@ -197,7 +197,7 @@ input,textarea{width:100%;border:1px solid var(--line);border-radius:10px;paddin
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.cmd{display:flex;gap:8px}.fpick .mem{border-color:#7aa7d9}.fpick .mem.on{background:#2f6db5;border-color:#2f6db5;color:#fff}.cmd[hidden]{display:none}.cmd input{flex:1}
+.cnote{margin-top:8px;padding:10px 12px;border-radius:10px;background:rgba(61,111,216,.07);font-size:13px;line-height:1.6}.cnote>div{white-space:pre-line;margin-top:4px}.cmd{display:flex;gap:8px}.fpick .mem{border-color:#7aa7d9}.fpick .mem.on{background:#2f6db5;border-color:#2f6db5;color:#fff}.cmd[hidden]{display:none}.cmd input{flex:1}
 .kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .kpi div{background:var(--card);border-radius:12px;padding:10px}
 .kpi b{display:block;font-size:22px;font-weight:800}
@@ -579,7 +579,7 @@ function renderLedgerTop(){
   $('#lflow').innerHTML=`<div class="flow">
     <div><h3 style="color:#1a9e5c">收入</h3>${tt.carry?L('上季結餘帶入',tt.carry):''}${L('季租',fees)}${L('臨打',cash)}${L('合計',tt.inc,'tot')}</div>
     <div><h3 style="color:#e5484d">支出</h3>${L('場地費',+s.court||0)}${balls.length?balls.map(x=>L(`買球 ${md(x.bdate||x.date)}${x.tubes?'・'+x.tubes+' 桶':''}`,+x.balls)).join(''):L('買球',0)}${ex.length?L(`臨時加租（${ex.length} 次）`,ex.reduce((a,x)=>a+(+x.extra),0)):''}${L('合計',tt.out,'tot')}</div>
-  </div><p class="note">季租：${(s.members||[]).map(m=>esc(m.n)+' '+fmt(m.fee)).join('・')}</p>`;
+  </div><p class="note">季租：${(s.members||[]).map(m=>esc(m.n)+' '+fmt(m.fee)).join('・')}</p>${s.courtNote?`<div class="cnote"><b>場地費怎麼算</b><div>${esc(s.courtNote)}</div></div>`:''}`;
 }
 function renderWeeks(){
   const s=S();if(!s)return;
