@@ -114,6 +114,8 @@ details.lsec .card{background:var(--bg)}details.lsec .lr{margin:4px 0 0}details.
 .me{background:var(--card);border-radius:16px;padding:12px 14px;margin-bottom:10px}.me h2{margin:0 0 6px;font-size:16px}.me .pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:10px 6px;justify-items:center}.me .pick button{width:52px;height:52px;border-radius:50%;border:0;color:#fff;font-weight:900;font-size:19px;padding:0;overflow:hidden;white-space:nowrap;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}.me .pick .o{background:#e5484d}.me .pick .p{background:#1a9e5c}.me .pick .m{background:#3d6fd8}.me .pick .z{background:#aeb6c2}.me .pick button.on{outline:3px solid var(--ink);outline-offset:2px}.me .pick button small{font-size:12px}.me .lg{display:flex;gap:10px;font-size:12px;color:var(--mute);margin:8px 0 0}.me .lg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:3px}
 .me{position:relative}.mclose{float:right;margin-top:14px;min-height:36px;padding:2px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-weight:800;font-size:14px}.wdots{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:8px 6px;justify-items:center;margin-bottom:6px}.wdots button{position:relative;width:50px;height:50px;border-radius:50%;border:0;padding:0;background:#c9ced6;color:#fff;font-weight:900;font-size:17px;line-height:1;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}.wdots button small{font-size:11px;font-weight:700;opacity:.85}.wdots button.done{background:#1a9e5c}.wdots button.on{outline:3px solid var(--ink);outline-offset:2px}.wdots em{position:absolute;top:-3px;right:-3px;width:18px;height:18px;border-radius:50%;background:#f59e0b;color:#fff;font-style:normal;font-size:12px;line-height:18px}#weeks .card{background:var(--bg)}.scnt{margin-top:14px;font-size:15px;color:var(--mute)}.scnt b{font-size:22px;color:var(--ink)}.me .st{margin-top:2px!important;font-size:24px;font-weight:900;margin:10px 0 2px}.me .st.pos{color:#1a9e5c}.me .st.neg{color:#e5484d}.me .who{margin-top:4px}
 .fpick{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 2px}.fpick button{min-height:34px;min-width:40px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:700}.fpick button.on{background:#1463ff;border-color:#1463ff;color:#fff}
+.lfx{margin-top:10px;border-top:1px solid rgba(255,255,255,.22);padding-top:6px}.lfx summary{cursor:pointer;font-weight:800;font-size:14px;list-style:none;opacity:.95}.lfx summary::after{content:' ▾'}.lfx[open] summary::after{content:' ▴'}.lfx .flow{grid-template-columns:1fr 1fr;margin-top:8px}.lfx .flow>div{background:rgba(255,255,255,.14);color:#fff}.lfx .flow h3{color:#fff!important}.lfx .flow .ln{border-top-color:rgba(255,255,255,.25)}.lfx .flow .tot{border-top-color:#fff!important}.lfx .note{color:rgba(255,255,255,.85)}
+.rules{background:var(--card);border-radius:16px;padding:12px 14px;margin-top:10px}.rules h2{margin:0 0 4px;font-size:16px}.rl{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}.rl:first-of-type{border-top:0}.ri{flex:none;width:34px;height:34px;border-radius:10px;background:#e7f6ee;display:grid;place-items:center;font-size:18px}.rl b{font-size:14px}.rl p{margin:1px 0 0;font-size:14px;color:var(--mute);line-height:1.45}
 .who{margin-top:8px}.who table{width:100%;border-collapse:collapse;font-size:14px}.who td{padding:6px 4px;border-top:1px solid var(--line)}.who td:last-child{text-align:right;font-weight:800}.accts div[data-who]{cursor:pointer}.accts div.sel{outline:2px solid #1463ff}
 .wkc .wh{display:flex;align-items:center;gap:8px;margin-bottom:6px}.wkc .wh button{margin-left:auto}.wkc .chip.m{background:#e6edfb;border-color:#c4d3f3}.wkc .chip small{color:#c2410c;font-weight:700}.wkc .chk{color:#c2410c;font-size:13px;font-weight:700}.io{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 4px}.io>div{background:var(--card);border-radius:12px;padding:8px 12px}.io span{font-size:13px;color:var(--mute)}.io b{display:block;font-size:20px;font-weight:900}.io .pos{color:#1a9e5c}.io .neg{color:#e5484d}.io small{display:block;font-size:12px;color:var(--mute)}.wk .chk{color:#c2410c;font-size:13px;font-weight:700}
 .grp{margin:0 -16px 14px;position:relative}.grp canvas{display:block;width:100%;height:auto}
@@ -305,16 +307,15 @@ ul.rules{padding-left:20px;margin:0}ul.rules li{margin:4px 0}
     <div id="cards"></div>
   </section>
   <section id="t-ledger">
-    <div id="lme"></div>
+    <div class="lsum"><select id="season" aria-label="季別"></select><div id="kpi"></div><details class="lfx"><summary>收支明細</summary><div id="lflow"></div></details><div id="lacct"></div></div>
     <div id="lrec"></div>
-    <div class="lsum"><select id="season" aria-label="季別"></select><div id="kpi"></div><div id="lacct"></div></div>
     <div id="lnow" hidden></div>
     <div class="cmd"><input id="cmd" aria-label="快速記帳" placeholder="本週：臨打 全 丹、請假 芽、存放 全+3"><button class="pri" id="cmdgo">帶入</button></div>
     <div id="cmdmsg" class="warnt"></div>
     <div id="laccts" hidden></div>
     <div class="me" id="dweeks"><h2>每週紀錄 <span class="note" id="wsum" style="font-weight:400;margin-left:6px"></span></h2><div class="wdots" id="wdots"></div><div id="weeks"></div></div>
-    <details class="lineup lsec"><summary>收支明細</summary><div id="lflow"></div></details>
-    <details class="lineup lsec"><summary>規則</summary><div id="lrules"></div></details>
+    <div id="lme"></div>
+    <div id="lrules"></div>
     <details class="lineup lsec" hidden><summary>季末結算・公告</summary>
     <input id="keep" type="hidden" value="0">
     <p id="split" style="margin:4px 0 0"></p>
@@ -513,14 +514,8 @@ let wSel=null,whoSel=null,recSel=null,edTop=0,meSel=null,mePick=0;
 function renderLedgerTop(){
   const s=S();if(!s)return;
   const acct=s.account||'';
-  $('#lrules').innerHTML=`<div class="lr"><table>
-    <tr><td>時間</td><td>每週一・A 場 17:00–19:00・B 場 18:00–20:00</td></tr>
-    <tr><td>誰打</td><td>17–18 固定四人（白詹芽畢）<br>18–20 季租五人＋當天臨打</td></tr>
-    <tr><td>場地費</td><td>17–18 每小時 350・18–20 每小時 450</td></tr>
-    <tr><td>人數</td><td>18–20 每天最多 <b>${CAP}</b> 人（含季租），額滿候補</td></tr>
-    <tr><td>報名</td><td>LINE 群組先講先贏（看訊息時間）</td></tr>
-    <tr><td>費用</td><td>季租一次繳清・臨打每次 ${FEE}，可預繳、可先欠</td></tr>
-  </table><ul><li>季租的人不來，可把該週名額「讓」給一位臨打，那位臨打免付（請提前 3 天說）</li><li>季末結餘由管帳的人保管（先確保管帳的人不虧損），帶入下一季當買球費</li></ul></div>`;
+  const RL=[['📅','時間','每週一・A 場 17:00–19:00・B 場 18:00–20:00'],['👥','誰打','17–18 固定四人（白詹芽畢）・18–20 季租五人＋臨打'],['💰','場地費','17–18 每小時 350・18–20 每小時 450'],['🙋','人數',`18–20 每天最多 ${CAP} 人（含季租），額滿候補`],['💬','報名','LINE 群組先講先贏（看訊息時間）'],['🪙','費用',`季租一次繳清・臨打每次 ${FEE}，可預繳、可先欠`],['🤝','讓名額','季租不來可讓給一位臨打，那位免付（提前 3 天說）'],['🏸','結餘','由管帳的人保管（先確保不虧損），帶入下一季當買球費']];
+  $('#lrules').innerHTML=`<div class="rules"><h2>規則</h2>${RL.map(([i,k,v])=>`<div class="rl"><span class="ri">${i}</span><div><b>${k}</b><p>${esc(v)}</p></div></div>`).join('')}</div>`;
   $('#lacct').innerHTML=acct?`<span>匯款</span><b>${esc(acct)}</b><button id="lcopy">複製</button>`:'';$('#lacct').hidden=!acct;
   const cb=$('#lcopy');if(cb)cb.onclick=async()=>{const num=(acct.match(/[\d-]{6,}/)||[acct])[0];try{await navigator.clipboard.writeText(num);cb.textContent='已複製'}catch{cb.textContent=num}setTimeout(()=>cb.textContent='複製',1800)};
   // 本週名單
@@ -556,9 +551,9 @@ function renderLedgerTop(){
   const tt=totals(s),fees=tt.fees,cash=tt.cash,balls=s.weeks.filter(x=>+x.balls),ex=s.weeks.filter(x=>+x.extra);
   const L=(a,v,c='')=>`<div class="ln ${c}"><span>${a}</span><b>${fmt(v)}</b></div>`;
   $('#lflow').innerHTML=`<div class="flow">
-    <div><h3 style="color:#1a9e5c">收入</h3>${tt.carry?L('上季結餘帶入',tt.carry):''}${L('季租（一次性）',fees)}${L('臨打（逐週）',cash)}${L('合計',tt.inc,'tot')}</div>
-    <div><h3 style="color:#e5484d">支出</h3>${L('場地費（固定）',+s.court||0)}${balls.length?balls.map(x=>L(`買球 ${md(x.bdate||x.date)}${x.tubes?'・'+x.tubes+' 桶':''}`,+x.balls)).join(''):L('買球',0)}${ex.length?L(`臨時加租（${ex.length} 次）`,ex.reduce((a,x)=>a+(+x.extra),0)):''}${L('合計',tt.out,'tot')}</div>
-  </div><p class="note">季租：${(s.members||[]).map(m=>esc(m.n)+' '+fmt(m.fee)).join('・')}</p>${s.courtNote?`<p class="note">場地費算法：${esc(s.courtNote)}</p>`:''}`;
+    <div><h3 style="color:#1a9e5c">收入</h3>${tt.carry?L('上季結餘帶入',tt.carry):''}${L('季租',fees)}${L('臨打',cash)}${L('合計',tt.inc,'tot')}</div>
+    <div><h3 style="color:#e5484d">支出</h3>${L('場地費',+s.court||0)}${balls.length?balls.map(x=>L(`買球 ${md(x.bdate||x.date)}${x.tubes?'・'+x.tubes+' 桶':''}`,+x.balls)).join(''):L('買球',0)}${ex.length?L(`臨時加租（${ex.length} 次）`,ex.reduce((a,x)=>a+(+x.extra),0)):''}${L('合計',tt.out,'tot')}</div>
+  </div><p class="note">季租：${(s.members||[]).map(m=>esc(m.n)+' '+fmt(m.fee)).join('・')}</p>`;
 }
 function renderWeeks(){
   const s=S();if(!s)return;
