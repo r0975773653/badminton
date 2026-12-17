@@ -496,7 +496,7 @@ function personLog(n){const out=[];let run=null;
     s.weeks.forEach((w,i)=>{const pv=b[n]||0;Object.assign(b,w.bal||{});const tp=parseTop(w.topup)[n]||0,nv=b[n]||0,pl=(w.players||[]).includes(n);
       let k=null;if(pl){k=(w.how||{})[n]||((w.cover||[]).includes(n)?'cover':(w.owe||[]).includes(n)?'owe':nv<pv?'pre':'cash')}
       const extra=nv-pv+(k==='pre'||k==='owe'?1:0);
-      if(tp)out.push([w.date,`預繳／還款 ${tp} 次`,tp*FEE,nv]);else if(extra>0)out.push([w.date,`預繳 ${extra} 次`,extra*FEE,nv]);else if(extra<0)out.push([w.date,`扣預繳 ${-extra} 次（名單沒記）`,0,nv]);
+      if(tp)out.push([w.date,`預繳／還款 ${tp} 次`,tp*FEE,nv]);else if(extra>0)out.push([w.date,`預繳 ${extra} 次`,extra*FEE,nv]);else if(extra<0)out.push([w.date,(w.owe||[]).includes(n)?`之前欠 ${-extra} 次（補登）`:`扣預繳 ${-extra} 次（名單沒記）`,0,nv]);
       if(pl){const chk=k==='cash'&&needCheck(s,i);out.push([w.date,{cash:chk?'臨打（付款待核對）':'臨打・付現',pre:'臨打・用預繳',owe:'臨打・先欠',cover:'臨打・請假抵'}[k],k==='cash'&&!chk?FEE:0,nv])}});
     run=b[n]||0}
   return out.reverse()}
@@ -514,7 +514,7 @@ function renderLedgerTop(){
     <tr><td>報名</td><td>LINE 群組先講先贏（看訊息時間）</td></tr>
     <tr><td>費用</td><td>季租一次繳清・臨打每次 ${FEE}，可預繳、可先欠</td></tr>
     ${acct?`<tr><td>匯款</td><td><div class="acct"><b>${esc(acct)}</b><button id="lcopy">複製</button></div></td></tr>`:''}
-  </table><ul><li>請假提前 3 天說；請假名額可抵臨打</li><li>季末結餘帶入下一季，先用在買球等支出</li></ul></div>`;
+  </table><ul><li>請假提前 3 天說；請假名額可抵臨打</li><li>季末結餘由管帳的人保管（先確保管帳的人不虧損），帶入下一季當買球費</li></ul></div>`;
   const cb=$('#lcopy');if(cb)cb.onclick=async()=>{const num=(acct.match(/[\d-]{6,}/)||[acct])[0];try{await navigator.clipboard.writeText(num);cb.textContent='已複製'}catch{cb.textContent=num}setTimeout(()=>cb.textContent='複製',1800)};
   // 本週名單
   const t=today();let i=s.weeks.findIndex(w=>w.date>=addDays(t,-0));if(i<0)i=s.weeks.length-1;const w=s.weeks[i]||{date:t};
