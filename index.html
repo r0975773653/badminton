@@ -595,7 +595,7 @@ function attendance(s){
 
 function renderSettle(){
   const s=S();if(!s)return;const t=totals(s);
-  $('#kpi').innerHTML=`<span>${esc(s.id)} 結餘・帶入下一季買球</span><b>${fmt(t.net)}</b><small>收入 ${fmt(t.inc)}・支出 ${fmt(t.out)}</small>`;
+  $('#kpi').innerHTML=`<span>${esc(s.id)} ${(s.weeks[s.weeks.length-1]||{}).date<today()?'結餘・已帶入下一季':'盈餘・季末結算後帶入下一季'}</span><b>${fmt(t.net)}</b><small>收入 ${fmt(t.inc)}・支出 ${fmt(t.out)}</small>`;
   const keep=+$('#keep').value||0,n=(s.members||[]).length||1,rest=t.net-keep,each=Math.floor(Math.max(0,rest)/n);
   $('#split').innerHTML=`本季結餘 <b>${fmt(t.net)}</b> 全部帶入 <b>${esc(nextId(s.id))}</b>，先用在買球等支出`;
   const {r,held}=attendance(s);
