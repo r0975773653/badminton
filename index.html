@@ -714,9 +714,9 @@ function renderGrade(){
   const names=pool();
   const set=names.filter(n=>grades[n]);$('#gsum').textContent=set.length?`已設定 ${set.length}/${names.length} 人，平均 ${(set.reduce((a,n)=>a+grades[n],0)/set.length).toFixed(1)} 級`:'還沒設定任何人的等級';
 }
-$('#cards').addEventListener('change',async e=>{const el=e.target.closest('select[data-gs]');if(!el)return;const n=el.dataset.gs,m={...grades};if(el.value)m[n]=+el.value;else delete m[n];
+$('#cards').addEventListener('change',async e=>{const el=e.target.closest('select[data-gs]');if(!el||window.BD_SITE)return;const n=el.dataset.gs,m={...grades};if(el.value)m[n]=+el.value;else delete m[n];
   try{await db.doc('grades/all').set({map:m,at:today()});grades=m;status('');renderGrade();renderCards();renderPick();renderDStats()}catch(e){status('等級沒存到（只有擁有者能改）：'+(e&&e.message||e));renderCards()}});
-$('#cards').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const n=b.dataset.del;if(n===ME_NICK){status('不能刪除正在使用的自己');return}if(!b.dataset.ok){b.dataset.ok=1;b.textContent='確定刪除？';b.style.background='#e6261f';b.style.color='#fff';setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='刪除';b.style.background='';b.style.color=''}},3000);return}saveRoster(pool().filter(x=>x!==n))});
+$('#cards').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b||window.BD_SITE)return;const n=b.dataset.del;if(n===ME_NICK){status('不能刪除正在使用的自己');return}if(!b.dataset.ok){b.dataset.ok=1;b.textContent='確定刪除？';b.style.background='#e6261f';b.style.color='#fff';setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='刪除';b.style.background='';b.style.color=''}},3000);return}saveRoster(pool().filter(x=>x!==n))});
 const gradeSt=n=>grades[n]?Doubles.gradeStats(grades[n]):null;
 const budgetOf=n=>gradeSt(n)?Doubles.sumSt(gradeSt(n)):Math.max(42,Object.values(Doubles.baseStats(n)).reduce((a,b)=>a+b,0));
 function kitOf(n){return Doubles.kitFor(n,looks[n]&&looks[n].kit)}
@@ -1022,11 +1022,11 @@ function renderCards(){renderGroup();
     if(scores[n]&&bestScore&&+scores[n].wins===bestScore)bd.push(['勝場王','#e6261f']);{const v=rOf(n);if(v){const t=tierOf(v.r);bd.unshift([`${t[1]} ${Math.round(v.r)}`,t[2]])}}
     return `<div class="card pc"><div class="av">${window.Doubles?`<img alt="" src="${Doubles.avatarURL(lookOf(n),104)}">`:esc(n.slice(0,2))}</div><div>
       <div><b>${esc(n)}</b>${ttlOf(n)}</div>
-      ${window.Doubles?`<select class="gsel" data-gs="${esc(n)}" aria-label="${esc(n)} 等級"><option value="">等級未定</option>${Doubles.GRADE_ST.map((_,i)=>`<option value="${i+1}" ${grades[n]===i+1?'selected':''}>${i+1}級 ${tierOfG(i+1)[2]}</option>`).join('')}</select>`:''}
+      ${window.Doubles&&window.BD_SITE?`<span class="gsel" style="display:inline-block">${grades[n]?grades[n]+'級 '+esc(tierOfG(grades[n])[2]):'等級未定'}</span>`:window.Doubles?`<select class="gsel" data-gs="${esc(n)}" aria-label="${esc(n)} 等級"><option value="">等級未定</option>${Doubles.GRADE_ST.map((_,i)=>`<option value="${i+1}" ${grades[n]===i+1?'selected':''}>${i+1}級 ${tierOfG(i+1)[2]}</option>`).join('')}</select>`:''}
       ${scores[n]&&scores[n].games?`<div class="note">雙打 ${+scores[n].wins||0} 勝 / ${+scores[n].games} 場</div>`:''}
       ${window.Doubles?`<div class="note">${(st2=>Doubles.STATS.map(([k,l])=>l+' '+st2[k]).join('・'))(statOf(n))}</div><div class="note"><b style="color:var(--ink)">大絕</b> ${esc(kitText(n))}</div>`:''}
       ${(rv=>rv?`<div class="note">宿敵 <b style="color:var(--ink)">${esc(rv[0])}</b>　${rv[1]} 勝 ${rv[2]} 敗${rv[2]>rv[1]?'，該討回來了':''}</div>`:'')(rivalOf(n))}
-      <div style="display:flex;gap:6px;margin-top:8px"><button class="sm" data-char="${esc(n)}">編輯</button><button class="sm del" data-del="${esc(n)}">刪除</button></div>
+      <div style="display:flex;gap:6px;margin-top:8px"><button class="sm" data-char="${esc(n)}">編輯</button>${window.BD_SITE?'':`<button class="sm del" data-del="${esc(n)}">刪除</button>`}</div>
       ${bd.length?`<div>${bd.map(([t,c])=>`<span class="badge" style="border-color:${c};color:${c}">${t}</span>`).join('')}</div>`:''}
     </div></div>`}).join('');
 }
