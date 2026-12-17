@@ -126,7 +126,7 @@ background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/
 .cs-pt{display:flex;align-items:center;gap:3px;font-size:13px;font-weight:800;background:rgba(0,0,0,.45);border-radius:999px;padding:1px 8px 1px 2px}.cs-pt img{width:22px;height:22px;border-radius:50%}
 .cs-slots{display:flex;gap:6px;margin-top:6px}.cs-slots button{flex:1;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:3px;min-height:40px;padding:2px 4px;border-radius:10px;background:rgba(255,255,255,.12);color:#fff;font-size:12px;font-weight:800;border:2px solid transparent}
 .cs-slots button img{width:24px;height:24px;border-radius:50%}.cs-slots button.on.a{border-color:#ff2d2d;background:rgba(255,45,45,.3)}.cs-slots button.on.b{border-color:#3d8bfd;background:rgba(61,139,253,.3)}
-.cs-slots .cs-roll{flex:0 0 40px;position:static;width:40px;border-radius:50%;background:#fff;font-size:18px}
+.cs-slots .cs-roll{flex:0 0 40px;position:static;width:40px;border-radius:50%;background:#fff;color:#1463ff;font-size:18px}
 .cs-grid .p3 img{border-color:#3d8bfd;box-shadow:0 0 10px #3d8bfd}.cs-grid .p2 img{border-color:#ff8a8a;box-shadow:0 0 8px #ff2d2d}.cs-grid i.p2{background:#ff6b6b}.cs-grid i.p3{background:#3d8bfd}
 .cs-stage{display:grid;grid-template-columns:1fr 28px 1fr;align-items:end;min-height:168px}
 .cs-big{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px}.cs-big img{width:112px;height:112px;border-radius:50%;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))}
@@ -975,7 +975,7 @@ async function lbEnter(code){
 $('#lb-new').onclick=()=>{const c=String(1000+Math.floor(Math.random()*9000));$('#lb-code').value=c;lbEnter(c)};
 $('#lb-join').onclick=()=>lbEnter($('#lb-code').value);
 $('#lb-leave').onclick=async()=>{const r=lb;lb=null;renderLobby();try{await r.leave()}catch{}};
-$('#lb-seats').addEventListener('click',e=>{const b=e.target.closest('[data-seat]');if(b&&lb)lb.presence({seat:+b.dataset.seat,nick:ME_NICK||$('#d0').value||'球友'}).catch(()=>{})});
+$('#lb-seats').addEventListener('click',e=>{const b=e.target.closest('[data-seat]');if(b&&lb){lb.presence({seat:+b.dataset.seat,nick:ME_NICK||$('#d0').value||'球友'}).catch(()=>{});setTimeout(renderLobby,80)}});
 $('#d0').addEventListener('change',()=>{renderRw();if(lb)lb.presence({nick:$('#d0').value}).catch(()=>{})});
 function lbPlayers(ns,hum){return ns.map((n,i)=>({n,human:!!hum[i],lv:lvOf(n),look:lookOf(n),st:statOf(n),eq:eqOf(n),kit:kitOf(n),taunts:looks[n]&&looks[n].taunts,sads:looks[n]&&looks[n].sads}))}
 function lbStart(g,me,hostPeer){
