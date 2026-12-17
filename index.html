@@ -196,7 +196,7 @@ input,textarea{width:100%;border:1px solid var(--line);border-radius:10px;paddin
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.cmd{display:flex;gap:8px}.cmd input{flex:1}
+.cmd{display:flex;gap:8px}.cmd[hidden]{display:none}.cmd input{flex:1}
 .kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .kpi div{background:var(--card);border-radius:12px;padding:10px}
 .kpi b{display:block;font-size:22px;font-weight:800}
@@ -327,7 +327,7 @@ body:has(#t-ledger:not([hidden])){background:var(--bg)}
     <div class="lsum"><select id="season" aria-label="季別"></select><div id="kpi"></div><details class="lfx"><summary>收支明細</summary><div id="lflow"></div></details><div id="lacct"></div></div>
     <div id="lrec"></div>
     <div id="lnow" hidden></div>
-    <div class="cmd"><input id="cmd" aria-label="快速記帳" placeholder="本週：臨打 全 丹、請假 芽、存放 全+3"><button class="pri" id="cmdgo">帶入</button></div>
+    <div class="cmd" hidden><input id="cmd" aria-label="快速記帳" placeholder="本週：臨打 全 丹、請假 芽、存放 全+3"><button class="pri" id="cmdgo">帶入</button></div>
     <div id="cmdmsg" class="warnt"></div>
     <div id="laccts" hidden></div>
     <div class="me" id="dweeks"><h2>每週紀錄 <span class="note" id="wsum" style="font-weight:400;margin-left:6px"></span></h2><div class="wdots" id="wdots"></div><div id="weeks"></div></div>
