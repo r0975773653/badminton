@@ -429,7 +429,7 @@ function weekCard(s,w,i,nextIdx){
   const d=hasData(w);
   const chips=a=>(a||[]).map(n=>`<span class="chip">${esc(n)}</span>`).join('');
   const played=d&&w.date<=today()&&((w.players||[]).length||+w.cash||(w.leave||[]).length),lv=w.leave||[],mem=played?(s.members||[]).map(m=>m.n).filter(n=>!lv.includes(n)):[],pl=w.players||[];
-  const how=n=>{const k=(w.how||{})[n]||((w.cover||[]).includes(n)?'cover':(w.owe||[]).includes(n)?'owe':'');return {cover:'被讓',owe:'先欠',pre:'扣預繳',by:'代付',xfer:'轉帳'}[k]||''};
+  const how=n=>{const k=(w.how||{})[n]||((w.cover||[]).includes(n)?'cover':(w.owe||[]).includes(n)?'owe':'');return k==='by'?((w.paidBy||{})[n]||'別人')+'付':{cover:'被讓',owe:'先欠',pre:'扣預繳',xfer:'轉帳'}[k]||''};
   const exL=[];if(+w.balls)exL.push(`買球${w.tubes?' '+w.tubes+' 桶':''}${w.bdate&&w.bdate!==w.date?`（${md(w.bdate)} 買）`:''} ${fmt(w.balls)}`);if(+w.extra)exL.push(`臨時加租 ${fmt(w.extra)}`);
   const exp=(+w.balls||0)+(+w.extra||0);
   return `<div class="card wkc">
@@ -521,8 +521,8 @@ function personLog(n){const out=[];let run=null;
     s.weeks.forEach((w,i)=>{const pv=b[n]||0;Object.assign(b,w.bal||{});const tp=parseTop(w.topup)[n]||0,nv=b[n]||0,pl=(w.players||[]).includes(n);
       let k=null;if(pl){k=(w.how||{})[n]||((w.cover||[]).includes(n)?'cover':(w.owe||[]).includes(n)?'owe':nv<pv?'pre':'cash')}
       const extra=nv-pv+(k==='pre'||k==='owe'?1:0);
-      if(tp)out.push([w.date,pv<0?`補繳 ${tp} 次`:`預繳 ${tp} 次`,tp*FEE,nv]);else if(extra>0)out.push([w.date,`預繳 ${extra} 次`,extra*FEE,nv]);else if(extra<0){const by=Object.keys(w.how||{}).filter(k=>w.how[k]==='by'&&k!==n);out.push([w.date,by.length?`代付 ${by.join('、')}（扣預繳 ${-extra} 次）`:(w.owe||[]).includes(n)?`之前欠 ${-extra} 次（補登）`:`扣預繳 ${-extra} 次（名單沒記）`,0,nv])}
-      if(pl){const chk=(k==='cash'||k==='xfer')&&needCheck(s,i);out.push([w.date,{cash:chk?'臨打（付款待核對）':'臨打・現金',xfer:chk?'臨打（付款待核對）':'臨打・轉帳',by:'臨打・別人代付',pre:'臨打・用預繳',owe:'臨打・先欠',cover:'臨打・季租讓（免付）'}[k],(k==='cash'||k==='xfer')&&!chk?FEE:0,nv])}});
+      if(tp)out.push([w.date,pv<0?`補繳 ${tp} 次`:`預繳 ${tp} 次`,tp*FEE,nv]);else if(extra>0)out.push([w.date,`預繳 ${extra} 次`,extra*FEE,nv]);else if(extra<0){const by=Object.keys(w.how||{}).filter(k=>w.how[k]==='by'&&k!==n);out.push([w.date,by.length?`幫 ${by.join('、')} 付（扣預繳 ${-extra} 次）`:(w.owe||[]).includes(n)?`之前欠 ${-extra} 次（補登）`:`扣預繳 ${-extra} 次（名單沒記）`,0,nv])}
+      if(pl){const chk=(k==='cash'||k==='xfer')&&needCheck(s,i);out.push([w.date,{cash:chk?'臨打（付款待核對）':'臨打・現金',xfer:chk?'臨打（付款待核對）':'臨打・轉帳',by:'臨打・'+((w.paidBy||{})[n]||'別人')+'付',pre:'臨打・用預繳',owe:'臨打・先欠',cover:'臨打・季租讓（免付）'}[k],(k==='cash'||k==='xfer')&&!chk?FEE:0,nv])}});
     run=b[n]||0}
   return out.reverse()}
 function renderWho(n){const el=$('#lwho');if(!el)return;if(!n){el.innerHTML='';return}const L=personLog(n);
