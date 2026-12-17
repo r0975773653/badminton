@@ -889,7 +889,7 @@ const BGM={ctx:null,on:(()=>{try{return localStorage.getItem('bd-bgm')!=='0'}cat
   blip(){if(!this.on)return;this.init();if(!this.ctx)return;const t=this.ctx.currentTime;this.tone(880,t,0.08,'square',0.12);this.tone(1320,t+0.05,0.1,'square',0.1)}};
 const bgmWanted=()=>false; // 合成 BGM 停用，改全程播 bgm.mp3
 const MBGM={a:null,get(){if(!this.a){this.a=new Audio(/github\.io$/.test(location.hostname)?'bgm.mp3':'https://r0975773653.github.io/badminton/bgm.mp3');this.a.loop=true;this.a.volume=0.32;this.a.preload='auto'}return this.a}};
-function mbgmSync(){let so=true;try{so=localStorage.getItem('bd-snd')!=='0'}catch{}const dbl=!!document.getElementById('dbl'),play=document.body.dataset.tab==='play',want=BGM.on&&!document.hidden&&(dbl?so:play);if(want){const a=MBGM.get();if(a.paused)a.play().catch(()=>{})}else if(MBGM.a&&!MBGM.a.paused){MBGM.a.pause();if(!dbl&&!play)MBGM.a.currentTime=0}}
+function mbgmSync(){let so=true;try{so=localStorage.getItem('bd-snd')!=='0'}catch{}const dbl=!!document.getElementById('dbl'),play=document.body.dataset.tab==='play',want=BGM.on&&!document.hidden&&!dbl;if(want){const a=MBGM.get();if(a.paused)a.play().catch(()=>{})}else if(MBGM.a&&!MBGM.a.paused){MBGM.a.pause()}}
 window.mbgmSync=mbgmSync;window.MBGM=MBGM;
 function bgmSync(){mbgmSync();bgmWanted()?BGM.start():BGM.stop();const b=$('#cs-bgm');if(b)b.textContent=BGM.on?'🎵':'🔇'}
 for(const ev of ['pointerdown','touchend','click'])addEventListener(ev,()=>{if(bgmWanted())BGM.start();mbgmSync()},{capture:true}); // iOS 只認 touchend/click 當使用者手勢
