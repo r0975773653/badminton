@@ -540,7 +540,7 @@ let wSel=null,whoSel=null,recSel=null,edTop=0,meSel=null,mePick=0;
 function renderLedgerTop(){
   const s=S();if(!s)return;
   const acct=s.account||'';
-  const RL=[['📅','時間','每週一 18:00–20:00（季租另有 17:00–18:00）'],['📍','地址','40342 臺中市西區昇平里民生路 491 號'],['🏸','場地','兩面：A 場 17–19、B 場 18–20'],['👥','人數',`每次上限 ${CAP} 人（含季租）。LINE 群組先報先上，額滿候補`],['💰','費用',`季租一次繳清。臨打 ${FEE}／次，可預繳或先欠。季租請假時，可讓名額給一位臨打（免付）`]];
+  const RL=[['📅','時間','每週一 18:00–20:00（季租另有 17:00–18:00）'],['📍','地址','40342 臺中市西區昇平里民生路 491 號'],['🏸','場地','兩面：A 場 17:00–19:00、B 場 18:00–20:00'],['👥','人數',`每次上限 ${CAP} 人（含季租）。LINE 群組先報先上`],['💰','費用',`臨打 ${FEE}／次，可預繳或先欠。季租請假可讓`]];
   $('#lrules').innerHTML=`<div class="rules"><h2>規則</h2>${RL.map(([i,k,v])=>`<div class="rl"><span class="ri">${i}</span><div><b>${k}</b><p>${esc(v)}</p></div></div>`).join('')}</div>`;
   $('#lacct').innerHTML=acct?`<span>匯款</span><b>${esc(acct)}</b><button id="lcopy">複製</button>`:'';$('#lacct').hidden=!acct;
   const cb=$('#lcopy');if(cb)cb.onclick=async()=>{const num=(acct.match(/[\d-]{6,}/)||[acct])[0];try{await navigator.clipboard.writeText(num);cb.textContent='已複製'}catch{cb.textContent=num}setTimeout(()=>cb.textContent='複製',1800)};
