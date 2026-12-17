@@ -206,7 +206,7 @@ input,textarea{width:100%;border:1px solid var(--line);border-radius:10px;paddin
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.cnote{margin-top:8px;padding:10px 12px;border-radius:10px;background:rgba(61,111,216,.07);font-size:13px;line-height:1.6}.cnote>div{white-space:pre-line;margin-top:4px}.hmq{position:absolute;right:12px;top:50%;transform:translateY(-50%);min-height:32px;border:0;border-radius:999px;background:rgba(0,0,0,.22);color:#fff;font:600 13px/1 system-ui,sans-serif;display:flex;align-items:center;cursor:pointer;z-index:2}@media(max-width:380px){.hmq{width:104px!important}}.cs-mq{width:128px;overflow:hidden;white-space:nowrap;padding-inline:0!important;justify-content:flex-start!important}.cs-mq span{display:inline-flex;flex:none;animation:csmq 9s linear infinite}.cs-mq i{flex:none;white-space:nowrap;font-style:normal;padding-inline:10px}.cs-mq.off span{animation:none;opacity:.45;text-decoration:line-through}@keyframes csmq{to{transform:translateX(-50%)}}@media(prefers-reduced-motion:reduce){.cs-mq span{animation:none}}body[data-site] .rost-row{display:none!important}.cmd{display:flex;gap:8px}.fpick .mem{border-color:#7aa7d9}.fpick .mem.off{background:transparent;border-style:dashed;border-color:#b9c0cc;color:#9aa3b0;text-decoration:line-through}.fpick .mem.on{background:#2f6db5;border-color:#2f6db5;color:#fff}.cmd[hidden]{display:none}.cmd input{flex:1}
+.cnote{margin-top:8px;padding:10px 12px;border-radius:10px;background:rgba(61,111,216,.07);font-size:13px;line-height:1.6}.cnote>div{white-space:pre-line;margin-top:4px}.hmq{position:absolute;right:12px;top:50%;transform:translateY(-50%);min-height:32px;border:0;border-radius:999px;background:rgba(0,0,0,.22);color:#fff;font:600 13px/1 system-ui,sans-serif;display:flex;align-items:center;cursor:pointer;z-index:2}@media(max-width:380px){.hmq{width:104px!important}}.cs-mq{width:128px;overflow:hidden;white-space:nowrap;padding-inline:0!important;justify-content:flex-start!important}.cs-mq span{display:inline-flex;flex:none;animation:csmq 9s linear infinite}.cs-mq i{flex:none;white-space:nowrap;font-style:normal;padding-inline:10px}.cs-mq.off span{animation:none;opacity:.45;text-decoration:line-through}@keyframes csmq{to{transform:translateX(-50%)}}@media(prefers-reduced-motion:reduce){.cs-mq span{animation:none}}body[data-site] .rost-row{display:none!important}body[data-site] #ce .btns{display:none!important}body[data-site] #ce input,body[data-site] #ce textarea,body[data-site] #ce select,body[data-site] #ce .sheet-in button:not(#ce-x){pointer-events:none}.card.pc[data-char]{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s}.card.pc[data-char]:active{transform:scale(.98)}.cmd{display:flex;gap:8px}.fpick .mem{border-color:#7aa7d9}.fpick .mem.off{background:transparent;border-style:dashed;border-color:#b9c0cc;color:#9aa3b0;text-decoration:line-through}.fpick .mem.on{background:#2f6db5;border-color:#2f6db5;color:#fff}.cmd[hidden]{display:none}.cmd input{flex:1}
 .kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .kpi div{background:var(--card);border-radius:12px;padding:10px}
 .kpi b{display:block;font-size:22px;font-weight:800}
@@ -372,7 +372,7 @@ body:has(#t-ledger:not([hidden])){background:var(--bg)}
   </section>
 </main>
 <div id="ce" class="sheet" hidden><div class="sheet-in">
-  <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">編輯・<span id="ce-n"></span></h2><button class="sm" id="ce-x">關閉</button></div>
+  <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">詳情・<span id="ce-n"></span></h2><button class="sm" id="ce-x">關閉</button></div>
   <canvas id="ce-p" width="220" height="220"></canvas>
   <div id="ce-o" hidden></div>
   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><b>能力值</b><span id="ce-b" class="note"></span></div>
@@ -944,7 +944,7 @@ function renderDStats(){
 for(let i=0;i<4;i++)document.getElementById('d'+i).addEventListener('change',renderDStats);
 $('#drand').onclick=()=>{const ns=pool(),me=$('#d0').value,rest=ns.filter(n=>n!==me).sort(()=>Math.random()-.5);
   for(let i=1;i<4;i++)if(rest[i-1])$('#d'+i).value=rest[i-1];renderDStats()};
-$('#cards').addEventListener('click',e=>{const b=e.target.closest('[data-char]');if(b&&window.Doubles)openChar(b.dataset.char)});
+$('#cards').addEventListener('click',e=>{if(e.target.closest('select,[data-del],button'))return;const b=e.target.closest('[data-char]');if(b&&window.Doubles)openChar(b.dataset.char)});
 $('#ce-x').onclick=closeChar;
 $('#ce').addEventListener('click',e=>{if(e.target.id==='ce')closeChar()});
 $('#ce-o').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;ce.look[b.dataset.k]=+b.dataset.v;ceDraw()});
@@ -953,7 +953,7 @@ $('#ce-s').addEventListener('input',e=>{const k=e.target.dataset.s;if(!k)return;
 $('#ce-r').onclick=()=>{const L=Doubles.LOOK,r=a=>Math.floor(Math.random()*a.length);ce.look={hair:r(L.hair),hairc:r(L.hairc),skin:r(L.skin),shirt:r(L.shirt),acc:r(L.acc),hand:ce.look.hand|0};ceDraw()};
 $('#ce-d').onclick=()=>{ce.stats={...(gradeSt(ce.n)||Doubles.baseStats(ce.n))};for(const[k]of Doubles.STATS)$('#cs-'+k).value=ce.stats[k];ceDraw()};
 $('#ce-k').addEventListener('change',e=>{const k=e.target.dataset.ki;if(k==null)return;if(k==='u')ce.kit.ult=e.target.value;else{const v=e.target.value,j=ce.kit.sk.indexOf(v);if(j>=0&&j!==+k){ce.kit.sk[j]=ce.kit.sk[+k];document.getElementById('ck'+j).value=ce.kit.sk[j]}ce.kit.sk[+k]=v}});
-$('#ce-save').onclick=async()=>{if(!db){status('資料庫連不上');return}
+$('#ce-save').onclick=async()=>{if(window.BD_SITE)return;if(!db){status('資料庫連不上');return}
   try{ce.taunts=$('#ce-t').value.split('\n').map(x=>x.trim().slice(0,20)).filter(Boolean).slice(0,6);ce.sads=$('#ce-sad').value.split('\n').map(x=>x.trim().slice(0,20)).filter(Boolean).slice(0,6);
   {const {full,img,arm,pv,sw,hd,shaft,fb,gp,lg,tor,lgL,lgR,...lk}=ce.look;ce.look=lk}
   await db.doc('players/'+kid(ce.n)).set({n:ce.n,look:ce.look,stats:ce.stats,kit:ce.kit,taunts:ce.taunts,sads:ce.sads,at:today()});looks[ce.n]={n:ce.n,look:ce.look,stats:ce.stats,kit:ce.kit,taunts:ce.taunts,sads:ce.sads};closeChar();confetti(30);renderCards();renderDStats();drawCourt()}catch(e){status('角色沒存到：'+(e&&e.message||e))}};
@@ -1033,13 +1033,13 @@ function renderCards(){renderGroup();
   names.sort((a,b)=>((scores[b]&&+scores[b].wins)||0)-((scores[a]&&+scores[a].wins)||0));
   $('#cards').innerHTML=names.map(n=>{const x=st[n],lv=1+Math.floor(x.xp/5),b=bal[n]||0,bd=[];
     if(scores[n]&&bestScore&&+scores[n].wins===bestScore)bd.push(['勝場王','#e6261f']);{const v=rOf(n);if(v){const t=tierOf(v.r);bd.unshift([`${t[1]} ${Math.round(v.r)}`,t[2]])}}
-    return `<div class="card pc"><div class="av">${window.Doubles?`<img alt="" src="${Doubles.avatarURL(lookOf(n),104)}">`:esc(n.slice(0,2))}</div><div>
+    return `<div class="card pc" data-char="${esc(n)}" role="button" tabindex="0" aria-label="${esc(n)} 詳情"><div class="av">${window.Doubles?`<img alt="" src="${Doubles.avatarURL(lookOf(n),104)}">`:esc(n.slice(0,2))}</div><div>
       <div><b>${esc(n)}</b>${ttlOf(n)}</div>
       ${window.Doubles&&window.BD_SITE?`<span class="gsel" style="display:inline-block">${grades[n]?grades[n]+'級 '+esc(tierOfG(grades[n])[2]):'等級未定'}</span>`:window.Doubles?`<select class="gsel" data-gs="${esc(n)}" aria-label="${esc(n)} 等級"><option value="">等級未定</option>${Doubles.GRADE_ST.map((_,i)=>`<option value="${i+1}" ${grades[n]===i+1?'selected':''}>${i+1}級 ${tierOfG(i+1)[2]}</option>`).join('')}</select>`:''}
       ${scores[n]&&scores[n].games?`<div class="note">雙打 ${+scores[n].wins||0} 勝 / ${+scores[n].games} 場</div>`:''}
       ${window.Doubles?`<div class="note">${(st2=>Doubles.STATS.map(([k,l])=>l+' '+st2[k]).join('・'))(statOf(n))}</div><div class="note"><b style="color:var(--ink)">大絕</b> ${esc(kitText(n))}</div>`:''}
       ${(rv=>rv?`<div class="note">宿敵 <b style="color:var(--ink)">${esc(rv[0])}</b>　${rv[1]} 勝 ${rv[2]} 敗${rv[2]>rv[1]?'，該討回來了':''}</div>`:'')(rivalOf(n))}
-      <div style="display:flex;gap:6px;margin-top:8px"><button class="sm" data-char="${esc(n)}">編輯</button>${window.BD_SITE?'':`<button class="sm del" data-del="${esc(n)}">刪除</button>`}</div>
+      ${window.BD_SITE?'':`<div style="display:flex;gap:6px;margin-top:8px"><button class="sm del" data-del="${esc(n)}">刪除</button></div>`}
       ${bd.length?`<div>${bd.map(([t,c])=>`<span class="badge" style="border-color:${c};color:${c}">${t}</span>`).join('')}</div>`:''}
     </div></div>`}).join('');
 }
