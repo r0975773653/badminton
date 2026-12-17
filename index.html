@@ -545,7 +545,7 @@ function renderLedgerTop(){
     ${zr.length?`<div class="lzero">已結清：${zr.map(n=>`<span data-who="${esc(n)}">${esc(n)}</span>`).join('')}</div>`:''}</div><div id="lwho"></div>`;
   renderWho(whoSel);$('#lacc').onclick=e=>{const d=e.target.closest('[data-who]');if(!d)return;whoSel=whoSel===d.dataset.who?null:d.dataset.who;renderLedgerTop();if(whoSel)$('#lwho').scrollIntoView({block:'nearest',behavior:'smooth'})};
   // 查我的帳（網站版）
-  const memN=(s.members||[]).map(m=>m.n),kind=n=>memN.includes(n)?'m':(b[n]||0)<0?'o':(b[n]||0)>0?'p':'z',ord={o:0,p:1,z:2,m:3};
+  const memN=(s.members||[]).map(m=>m.n),kind=n=>memN.includes(n)?'m':(b[n]||0)<0?'o':(b[n]||0)>0?'p':'z',ord={m:0,o:1,p:2,z:3};
   const all=[...new Set([...tempNames(),...memN])].sort((x,y)=>ord[kind(x)]-ord[kind(y)]||(b[x]||0)-(b[y]||0));
   if(meSel==null){let m=null;try{m=localStorage.getItem('bd-ledme')}catch{}meSel=all.includes(m)?m:null}
   const mm=(s.members||[]).find(m=>m.n===meSel),bv=meSel?(b[meSel]||0):0;
