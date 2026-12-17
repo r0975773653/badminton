@@ -437,7 +437,7 @@ function carryIn(s,d=0){if(s.carry!=null)return +s.carry||0;const p=seasons&&sea
 function totals(s,d=0){
   const carry=carryIn(s,d),fees=(s.members||[]).reduce((a,m)=>a+(+m.fee||0),0);
   const cash=s.weeks.reduce((a,w)=>a+(+w.cash||0),0);
-  const out=(+s.court||0)+s.weeks.reduce((a,w)=>a+(+w.balls||0)+(+w.extra||0),0);
+  const out=(+s.court||0)+(+s.reserve||0)+s.weeks.reduce((a,w)=>a+(+w.balls||0)+(+w.extra||0),0);
   return {carry,fees,cash,inc:carry+fees+cash,out,net:carry+fees+cash-out};
 }
 
@@ -599,7 +599,7 @@ function renderLedgerTop(){
   const L=(a,v,c='',ng)=>`<div class="ln ${c}"><span>${a}</span><b>${ng?nfmt(v):fmt(v)}</b></div>`;
   $('#lflow').innerHTML=`<div class="flow">
     <div><h3 style="color:#1a9e5c">收入</h3>${tt.carry?L('上季結餘帶入',tt.carry):''}${L('季租',fees)}${L('臨打',cash)}${L('合計',tt.inc,'tot')}</div>
-    <div><h3 style="color:#e5484d">支出</h3>${L('場地費',+s.court||0,'',1)}${balls.length?balls.map(x=>L(`買球 ${md(x.bdate||x.date)}${x.tubes?'・'+x.tubes+' 桶':''}`,+x.balls,'',1)).join(''):L('買球',0)}${ex.length?L(`臨時加租（${ex.length} 次）`,ex.reduce((a,x)=>a+(+x.extra),0),'',1):''}${L('合計',tt.out,'tot',1)}</div>
+    <div><h3 style="color:#e5484d">支出</h3>${L('場地費',+s.court||0,'',1)}${balls.length?balls.map(x=>L(`買球 ${md(x.bdate||x.date)}${x.tubes?'・'+x.tubes+' 桶':''}`,+x.balls,'',1)).join(''):L('買球',0)}${ex.length?L(`臨時加租（${ex.length} 次）`,ex.reduce((a,x)=>a+(+x.extra),0),'',1):''}${+s.reserve?L('安全邊際（管帳保留）',+s.reserve,'',1):''}${L('合計',tt.out,'tot',1)}</div>
   </div><p class="note">季租：${(s.members||[]).map(m=>esc(m.n)+' '+fmt(m.fee)).join('・')}</p>${s.courtNote?`<div class="cnote"><b>場地費怎麼算</b><div>${esc(s.courtNote)}</div></div>`:''}`;
 }
 function renderWeeks(){
