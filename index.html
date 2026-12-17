@@ -467,20 +467,21 @@ function editForm(s,i){
       <div hidden><label for="f-hb">加租18前(半時)</label><input id="f-hb" type="number" inputmode="numeric" value="${esc(w.hb||'')}"></div>
       <div hidden><label for="f-ha">加租18後(半時)</label><input id="f-ha" type="number" inputmode="numeric" value="${esc(w.ha||'')}"></div>
     </div>
-    <label for="f-extra">臨時加租費</label><input id="f-extra" type="number" inputmode="numeric" value="${esc(w.extra||'')}">
-    <label for="f-note">備註</label><input id="f-note" value="${esc(w.note||'')}">
+    <input type="hidden" id="f-extra" value="${esc(w.extra||'')}">
+    <label for="f-note">特殊狀況（有才寫，例：加租 1 小時 450）</label><textarea id="f-note" rows="3" style="width:100%;box-sizing:border-box;font:inherit;padding:8px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)">${esc(w.note||'')}</textarea>
     <div id="f-warn" class="warnt"></div>
     <div class="btns"><button class="pri" id="f-save">儲存</button><button id="f-cancel">取消</button></div>
   </div>`;
 }
 
 function coverMap(cv,lv){const m={};cv.forEach((p,i)=>{if(lv[i])m[p]=lv[i]});return m}
+function noteExtra(t){const i=(t||'').indexOf('加租');if(i<0)return null;const m=[...t.slice(i).matchAll(/([0-9][0-9,]*)\s*(小時|hr|h|分|次|面|場)?/g)].find(m=>!m[2]);return m?+m[1].replace(/,/g,''):null}
 function readForm(){
   const w={...draft};
   w.players=names($('#f-pl').value);w.leave=names($('#f-lv').value);w.cover=names($('#f-cv').value);w.owe=names($('#f-ow').value);w.how=Object.fromEntries(w.players.map(p=>[p,howOf(p)]));w.cover=w.players.filter(p=>w.how[p]==='cover');w.coverBy=coverMap(w.cover,w.leave);if(!Object.keys(w.coverBy).length)delete w.coverBy;w.tubes=+$('#f-tubes').value||0;
   w.topup=$('#f-tp').value.trim();w.cash=+$('#f-cash').value||0;w.bal=parseBal($('#f-bal').value);
   w.balls=+$('#f-balls').value||0;w.hb=+$('#f-hb').value||0;w.ha=+$('#f-ha').value||0;
-  w.extra=+$('#f-extra').value||0;w.bdate=$('#f-bdate').value||'';if(!w.bdate)delete w.bdate;w.note=$('#f-note').value.trim();
+  w.extra=+$('#f-extra').value||0;{const x=noteExtra($('#f-note').value);if(x!=null)w.extra=x}w.bdate=$('#f-bdate').value||'';if(!w.bdate)delete w.bdate;w.note=$('#f-note').value.trim();
   return w;
 }
 
