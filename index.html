@@ -128,13 +128,16 @@ details.lineup summary{cursor:pointer;font-weight:700;color:var(--mute);padding:
 .hero:active{transform:translateY(4px) scale(.98);box-shadow:0 2px 0 #0640b8}.hero:disabled{filter:grayscale(1);opacity:.5;animation:none}
 @media(prefers-reduced-motion:reduce){.herow,.hero,.hero::after{animation:none}}
 .herow{animation:none;background:none;box-shadow:none;padding:0}
-#ghero.hero{position:relative;display:flex;align-items:center;justify-content:center;min-height:86px;border:0;border-radius:0;clip-path:polygon(4% 0,100% 0,96% 100%,0 100%);background:radial-gradient(circle at 24% 22%,#ff2d8a 0 4px,transparent 5px),radial-gradient(circle at 80% 70%,#ffe600 0 3px,transparent 4px),radial-gradient(circle at 62% 14%,#19d3ff 0 3px,transparent 4px),radial-gradient(circle at 9% 30%,#ffe600 0 2.5px,transparent 3.5px),radial-gradient(circle at 92% 88%,#ff2d8a 0 3px,transparent 4px),radial-gradient(40% 95% at 10% 88%,#ff2d8a 0 46%,transparent 58%),radial-gradient(32% 85% at 90% 14%,#19d3ff 0 44%,transparent 56%),radial-gradient(26% 70% at 72% 100%,#ffe600 0 42%,transparent 54%),radial-gradient(18% 55% at 32% 4%,#a84dff 0 40%,transparent 54%),#0a0a0f!important;color:#fff!important;box-shadow:none;overflow:hidden;letter-spacing:10px;animation:none;filter:drop-shadow(0 6px 0 #000)}
-#ghero.hero::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.05) 0 2px,transparent 2px 9px),radial-gradient(circle at 20% 30%,rgba(255,255,255,.18) 0 1.5px,transparent 2px) 0 0/14px 14px;mix-blend-mode:screen;pointer-events:none}
-#ghero.hero::after{width:22%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);animation:shine 2.4s ease-in-out infinite}
-#ghero.hero span{position:relative;z-index:1;display:block;transform:skewX(-12deg);font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;font-size:46px;font-weight:900;padding-left:10px;color:#fff;-webkit-text-stroke:2.5px #000;paint-order:stroke fill;text-shadow:4px 4px 0 #ff2d8a,-3px -2px 0 #19d3ff,7px 7px 0 #000;animation:gjit 2.4s steps(1) infinite}
-#ghero.hero:active{transform:translateY(4px);filter:drop-shadow(0 2px 0 #000)}
-#ghero.hero:disabled{filter:grayscale(.9) drop-shadow(0 6px 0 #000);opacity:.55}
-@keyframes gjit{0%,92%,100%{text-shadow:4px 4px 0 #ff2d8a,-3px -2px 0 #19d3ff,7px 7px 0 #000}94%{text-shadow:-4px 3px 0 #ffe600,4px -3px 0 #19d3ff,7px 7px 0 #000}}
+#ghero.hero{position:relative;display:flex;align-items:center;justify-content:center;min-height:84px;border:0;border-radius:0;clip-path:polygon(4% 0,100% 0,96% 100%,0 100%);background:radial-gradient(55% 120% at 0% 100%,rgba(255,45,138,.75),transparent 60%),radial-gradient(45% 110% at 100% 0%,rgba(255,214,0,.55),transparent 60%),linear-gradient(180deg,#17171f,#07070b)!important;color:#fff!important;box-shadow:none;overflow:hidden;letter-spacing:10px;animation:none}
+#ghero.hero::after{width:22%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);animation:shine 2.6s ease-in-out infinite}
+#ghero.hero span{position:relative;z-index:1;display:block;transform:skewX(-12deg);font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;font-size:46px;font-weight:900;padding-left:10px;color:#fff;-webkit-text-stroke:2.5px #000;paint-order:stroke fill;text-shadow:4px 4px 0 #ff2d8a,7px 7px 0 #000}
+#ghero.hero:active{transform:translateY(4px)}
+#ghero.hero:disabled{filter:grayscale(.9);opacity:.55}
+.herow{position:relative;isolation:isolate;animation:gglow 1.8s ease-in-out infinite!important}
+.herow::before{content:'';position:absolute;inset:-4px -6px;z-index:-1;clip-path:polygon(4% 0,100% 0,96% 100%,0 100%);background:linear-gradient(90deg,#ff2d8a,#ffd600,#19d3ff,#ff2d8a) 0 0/300% 100%;animation:gflow 3s linear infinite}
+@keyframes gflow{to{background-position:300% 0}}
+@keyframes gglow{0%,100%{filter:drop-shadow(0 0 6px rgba(255,45,138,.55)) drop-shadow(0 6px 0 #000)}50%{filter:drop-shadow(0 0 18px rgba(255,214,0,.75)) drop-shadow(0 6px 0 #000)}}
+@media(prefers-reduced-motion:reduce){.herow,.herow::before{animation:none!important}}
 @media(prefers-reduced-motion:reduce){.hero,#ghero.hero span,#ghero.hero::after{animation:none}}
 
 .csel{position:relative;overflow:hidden;isolation:isolate;color:#fff;border-radius:18px;padding:12px;margin:-4px -4px 14px;
