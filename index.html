@@ -446,7 +446,7 @@ function weekCard(s,w,i,nextIdx){
 function editForm(s,i){
   const w=draft;
   return `<div class="card next" id="ed"><div class="date">${esc(md(w.date))} 記帳</div>
-    <label for="f-pl">這週誰來打（藍＝季租，預設都來，點掉＝請假）</label><div class="fpick" id="f-pick"></div><input id="f-pl" value="${esc((w.players||[]).join(' '))}" placeholder="新面孔直接打名字，空白分隔">
+    <label for="f-pl">這週誰來打（藍＝季租，預設都來，點掉＝請假）</label><div class="fpick" id="f-pick"></div><input type="hidden" id="f-pl" value="${esc((w.players||[]).join(' '))}"><div class="cmd" style="margin-top:6px"><input id="f-new" placeholder="第一次來的人：打名字" aria-label="新面孔"><button type="button" class="sm" id="f-newgo">加入</button></div>
     <div class="g2">
       <div><label for="f-lv">請假者</label><input id="f-lv" value="${esc((w.leave||[]).join(' '))}"></div>
       <input type="hidden" id="f-cv" value="${esc((w.cover||[]).join(' '))}">
@@ -584,7 +584,7 @@ function renderWeeks(){
   $('#wdots').innerHTML=s.weeks.map((w,i)=>{const [,m,d]=w.date.split('-');return `<button data-wk="${i}" class="${w.date<=t?'done':''} ${i===wSel?'on':''}">${hasData(w)&&needCheck(s,i)?'<em>!</em>':''}<small>${+m}/</small>${+d}</button>`}).join('');
   $('#weeks').innerHTML=wSel==null||(edTop&&editing===wSel)?'':weekCard(s,s.weeks[wSel],wSel,nextIdx);
   $('#wdots').onclick=e=>{const b=e.target.closest('[data-wk]');if(!b)return;const k=+b.dataset.wk;if(editing!==null&&!edTop){editing=null;draft=null}wSel=wSel===k?null:k;renderWeeks()};
-  if(editing!==null){if(!edTop)$('#dweeks').open=true;$('#f-auto').onclick=autoCalc;$('#f-tp').oninput=autoCalc;$('#f-tubes').oninput=()=>{$('#f-balls').value='';autoCalc()};$('#f-cancel').onclick=()=>{editing=null;draft=null;edTop=0;renderWeeks()};
+  if(editing!==null){if(!edTop)$('#dweeks').open=true;$('#f-auto').onclick=autoCalc;$('#f-tp').oninput=autoCalc;const addNew=()=>{const nn=names($('#f-new').value);if(!nn.length)return;const pl=names($('#f-pl').value);for(const n of nn)if(!pl.includes(n))pl.push(n);$('#f-pl').value=pl.join(' ');$('#f-new').value='';renderRows();autoCalc()};$('#f-newgo').onclick=addNew;$('#f-new').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addNew()}};$('#f-tubes').oninput=()=>{$('#f-balls').value='';autoCalc()};$('#f-cancel').onclick=()=>{editing=null;draft=null;edTop=0;renderWeeks()};
     $('#f-pick').onclick=e=>{const mk=e.target.closest('[data-mk]');if(mk){const n=mk.dataset.mk,lv=names($('#f-lv').value),j=lv.indexOf(n);if(j<0)lv.push(n);else lv.splice(j,1);$('#f-lv').value=lv.join(' ');renderRows();autoCalc();return}const bt=e.target.closest('[data-pk]');if(!bt)return;const n=bt.dataset.pk,pl=names($('#f-pl').value),i=pl.indexOf(n);if(i<0)pl.push(n);else pl.splice(i,1);$('#f-pl').value=pl.join(' ');renderRows();autoCalc()};
     $('#f-save').onclick=saveWeek;$('#f-pl').oninput=()=>{renderRows();warnNames(readForm())};
     howD={...((draft&&draft.how)||{})};renderRows();$('#f-rows').onclick=e=>{const bt=e.target.closest('[data-how]');if(!bt)return;howD[bt.dataset.p]=bt.dataset.how;renderRows();autoCalc()};$('#f-tubes').oninput=e=>{$('#f-balls').value=(+e.target.value||0)*TUBE||''}}
