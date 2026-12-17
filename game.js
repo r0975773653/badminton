@@ -419,7 +419,7 @@ function clientTick(dt){
     else{const sh={x:a[0],y:a[1],z:a[2],p:a[3],tx:a[4],ty:a[5],recv:a[6],warp:!!a[7],invis:!!a[8],col:a[9]||undefined,kind:a[10],kindT:a[11],x0:a[12],y0:a[13],chance:!!a[14],net:!!a[15],T:a[16]||0,t:a[17]||0,peak:a[18]||3,curve:a[19]||0,trail:[]};S.sh=sh}}else S.sh=null;
   S.fakes=st.f.map(a=>({x:a[0],y:a[1],z:a[2],tx:a[3],ty:a[4],warp:!!a[5],p:0.5,trail:[],gone:false}));
   S.fx=Array.isArray(st.x)?st.x.map(f=>({...f,parts:f.type==='spark'||f.type==='snow'?sparks(f.sd):undefined})):[];
-  S.pause=st.pa?{t:st.pa[0],dur:st.pa[1],p:S.pl[st.pa[2]],u:st.pa[3]}:null;
+  if(st.pa){const pp=S.pl[st.pa[2]];if(S.pause&&S.pause.p===pp&&S.pause.u===st.pa[3]){S.pause.t=st.pa[0];S.pause.dur=st.pa[1]}else S.pause={t:st.pa[0],dur:st.pa[1],p:pp,u:st.pa[3]}}else S.pause=null;
   if(st.ov&&!S.over){if(st.mst)S.ms=st.mst;if(st.md!=null)S.maxDef=st.md;endGame()}
 }
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -481,7 +481,10 @@ function runUlt(p,u){
 }
 function resetPoint(){
   for(const p of S.pl){p.tp=(p.tp|0)+1;p.x=p.home.x;p.y=p.home.y;p.vx=p.vy=0;p.rec=0;p.unst=0;p.sta=Math.min(100,(p.sta??100)+35);p.pre=null;p.readDone=false;p.tx=p.x;p.ty=p.y;p.taker=false;p.chase=-1}
-  const tm=S.serve,even=S.pts[tm]%2===0,srv=mates({team:tm})[even?0:1];
+  const tm=S.serve,even=S.pts[tm]%2===0,M=mates({team:tm});
+  S._evX=S._evX||[mates({team:0})[0].home.x,mates({team:1})[0].home.x];
+  if(S._ps===tm&&M.length===2){const hx=M[0].home.x;M[0].home={...M[0].home,x:M[1].home.x};M[1].home={...M[1].home,x:hx};for(const q of M){q.x=q.tx=q.home.x}}
+  S._ps=tm;const srv=M.find(q=>(q.home.x===S._evX[tm])===even)||M[0];
   srv.y=tm===0?NET+SHORT+0.6:NET-SHORT-0.6;srv.ty=srv.y;S.server=srv;
   {const dir=tm===0?-1:1,rv=mates({team:1-tm}).sort((a,b)=>Math.abs(b.x-srv.x)-Math.abs(a.x-srv.x))[0],pt=mates({team:1-tm}).find(q=>q!==rv);S.rcv=rv;
    if(!rv.human){const g=Math.random();rv.x=rv.tx=srv.x<CW/2?CW*0.7:CW*0.3;rv.y=rv.ty=NET+dir*(g<0.4?SHORT+0.9:g<0.8?3.4:4.6)}
