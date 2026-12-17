@@ -220,7 +220,7 @@ html:has(#dbl),body:has(#dbl){overscroll-behavior:none;overflow:hidden}
 #dbl .hud{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:center;gap:14px;padding:6px 12px;pointer-events:none;z-index:3}
 #dbl .sc{font-size:26px;font-weight:800;letter-spacing:2px;background:rgba(0,0,0,.35);border-radius:10px;padding:0 14px}
 #dbl .tm{font-size:13px;font-weight:700;opacity:.95;min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#dbl .q{position:absolute;left:max(10px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));touch-action:manipulation;background:rgba(0,0,0,.35);color:#fff;border:0;border-radius:8px;padding:6px 10px;font-weight:700;font-size:13px;z-index:4;font-family:inherit}
+#dbl #dbl-q{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:rgba(255,255,255,.55);border-radius:999px;padding:6px 14px 6px 11px;font-size:13px;font-weight:600;letter-spacing:.06em;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}#dbl #dbl-q:active{background:rgba(255,255,255,.16);color:#fff}#dbl .q{position:absolute;left:max(10px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));touch-action:manipulation;background:rgba(0,0,0,.35);color:#fff;border:0;border-radius:8px;padding:6px 10px;font-weight:700;font-size:13px;z-index:4;font-family:inherit}
 #dbl .joyz{position:absolute;left:0;bottom:0;width:42%;height:70%;z-index:2}
 #dbl .jb{position:absolute;width:116px;height:116px;margin:-58px 0 0 -58px;border-radius:50%;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.4);pointer-events:none;opacity:.55;transition:opacity .15s}
 #dbl .jb.on{opacity:1;background:rgba(255,255,255,.16);border-color:#fff}
@@ -324,7 +324,7 @@ function start(cfg){
   const H=S.pl[ME];FLIP=H.team===1;
   const L=S.pl.filter(p=>p.team===H.team),Rr=S.pl.filter(p=>p.team!==H.team);
   ov.innerHTML=`<canvas></canvas><div class="hud"><div class="tm" style="text-align:right">${esc(L[0].name)} ＋ ${esc(L[1].name)}</div><div class="sc" id="dbl-s">0 : 0</div><div class="tm">${esc(Rr[0].name)} ＋ ${esc(Rr[1].name)}</div></div>
-  <button class="q" id="dbl-q" aria-label="回大廳" style="background:#ff2d2d;font-size:15px;padding:8px 12px">← 大廳</button><button class="q" id="dbl-snd" style="left:calc(max(10px,env(safe-area-inset-left)) + 94px)" aria-label="音效">${AU.on?'🔊':'🔇'}</button><button class="q" id="dbl-fs" style="left:calc(max(10px,env(safe-area-inset-left)) + 146px)" aria-label="全螢幕">⛶</button>${MODE!=='solo'?'<div class="nett" id="dbl-net">連線對戰</div>':''}${cfg.tutorial?'<div class="tut" id="dbl-tut"></div>':''}
+  <button class="q" id="dbl-q" aria-label="回大廳">‹ 大廳</button><button class="q" id="dbl-snd" style="left:calc(max(10px,env(safe-area-inset-left)) + 94px)" aria-label="音效">${AU.on?'🔊':'🔇'}</button><button class="q" id="dbl-fs" style="left:calc(max(10px,env(safe-area-inset-left)) + 146px)" aria-label="全螢幕">⛶</button>${MODE!=='solo'?'<div class="nett" id="dbl-net">連線對戰</div>':''}${cfg.tutorial?'<div class="tut" id="dbl-tut"></div>':''}
   <div class="joyz"><div class="jb"><div class="jk"></div></div>${cfg.tutorial?'<div class="jh" style="font-size:22px">👆 移動</div>':''}</div>
   <div class="pad">${cfg.tutorial?'<div class="ph" style="font-size:22px;opacity:.85">👆 點對面打球</div>':''}</div>
   <button class="tt" id="dbl-tt" aria-label="嗆聲" hidden>嗆聲</button>${cfg.tutorial?'':'<button class="ulb" id="dbl-ult" aria-label="大絕">💥</button>'}
