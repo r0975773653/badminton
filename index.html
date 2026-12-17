@@ -315,12 +315,12 @@ ul.rules{padding-left:20px;margin:0}ul.rules li{margin:4px 0}
     <div class="me" id="dweeks"><h2>每週紀錄 <span class="note" id="wsum" style="font-weight:400;margin-left:6px"></span></h2><div class="wdots" id="wdots"></div><div id="weeks"></div></div>
     <details class="lineup lsec"><summary>收支明細</summary><div id="lflow"></div></details>
     <details class="lineup lsec"><summary>規則</summary><div id="lrules"></div></details>
-    <details class="lineup lsec"><summary>季末結算・公告</summary>
+    <details class="lineup lsec" hidden><summary>季末結算・公告</summary>
     <input id="keep" type="hidden" value="0">
     <p id="split" style="margin:4px 0 0"></p>
     <p class="fun" id="funstat"></p>
     <pre id="ann"></pre>
-    <div class="btns"><button class="pri" id="copy">複製公告</button><button id="newseason">建立下一季</button></div>
+    <div class="btns"><button class="pri" id="copy">複製公告</button></div>
     <p class="note">結算是建議，確認後再公告。</p></details>
     <details class="lineup lsec setupx"><summary>季設定・加租試算</summary>
     <h2>季租名單</h2>
@@ -332,7 +332,7 @@ ul.rules{padding-left:20px;margin:0}ul.rules li{margin:4px 0}
     </div>
     <label for="startbal">季初存放（上季帶入）</label><input id="startbal" placeholder="全0 辰1 胖1">
     <label for="courtnote">場地說明</label><textarea id="courtnote" rows="3"></textarea>
-    <div class="btns"><button class="pri" id="savesetup">儲存設定</button></div>
+    <div class="btns"><button class="pri" id="savesetup">儲存設定</button><button id="newseason">建立下一季</button></div>
     <h2>臨時加租試算</h2>
     <div class="g2">
       <div><label for="hb">18:00 前（半小時數）</label><input id="hb" type="number" inputmode="numeric" value="0"></div>
