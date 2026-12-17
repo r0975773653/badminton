@@ -879,8 +879,11 @@ const BGM={ctx:null,on:(()=>{try{return localStorage.getItem('bd-bgm')!=='0'}cat
   stop(){if(!this.timer)return;clearInterval(this.timer);this.timer=null;if(this.master)this.master.gain.setTargetAtTime(0.0001,this.ctx.currentTime,0.05);this.step=0},
   blip(){if(!this.on)return;this.init();if(!this.ctx)return;const t=this.ctx.currentTime;this.tone(880,t,0.08,'square',0.12);this.tone(1320,t+0.05,0.1,'square',0.1)}};
 const bgmWanted=()=>document.body.dataset.tab==='play'&&!document.getElementById('dbl')&&!document.hidden;
-function bgmSync(){bgmWanted()?BGM.start():BGM.stop();const b=$('#cs-bgm');if(b)b.textContent=BGM.on?'🎵':'🔇'}
-addEventListener('pointerdown',()=>{if(bgmWanted())BGM.start()},{capture:true});
+const MBGM={a:null,get(){if(!this.a){this.a=new Audio('bgm.mp3');this.a.loop=true;this.a.volume=0.32;this.a.preload='auto'}return this.a}};
+function mbgmSync(){let so=true;try{so=localStorage.getItem('bd-snd')!=='0'}catch{}const want=BGM.on&&so&&!!document.getElementById('dbl')&&!document.hidden;if(want){const a=MBGM.get();if(a.paused)a.play().catch(()=>{})}else if(MBGM.a&&!MBGM.a.paused){MBGM.a.pause();if(!document.getElementById('dbl'))MBGM.a.currentTime=0}}
+window.mbgmSync=mbgmSync;window.MBGM=MBGM;
+function bgmSync(){mbgmSync();bgmWanted()?BGM.start():BGM.stop();const b=$('#cs-bgm');if(b)b.textContent=BGM.on?'🎵':'🔇'}
+addEventListener('pointerdown',()=>{if(bgmWanted())BGM.start();mbgmSync()},{capture:true});
 addEventListener('hashchange',()=>setTimeout(bgmSync,0));document.addEventListener('visibilitychange',bgmSync);
 new MutationObserver(bgmSync).observe(document.body,{childList:true});
 function renderMe(){const box=$('#mebar');if(!box)return;const ns=pool();if(ME_NICK&&!ns.includes(ME_NICK)&&ns.length)ME_NICK=null;

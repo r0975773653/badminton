@@ -350,7 +350,7 @@ function start(cfg){
     document.addEventListener('fullscreenchange',sync);document.addEventListener('webkitfullscreenchange',sync)}
   {const qb=ov.querySelector('#dbl-q');qb.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation()});qb.addEventListener('pointerup',e=>{e.preventDefault();e.stopPropagation();quit()});qb.onclick=quit}
   {const ub=ov.querySelector('#dbl-ult');if(ub)ub.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();act(3)})}
-  ov.querySelector('#dbl-snd').onclick=e=>{AU.on=!AU.on;try{localStorage.setItem('bd-snd',AU.on?'1':'0')}catch{}e.target.textContent=AU.on?'🔊':'🔇';if(AU.on)snd('hit')};ov.querySelector('#dbl-x').onclick=quit;
+  ov.querySelector('#dbl-snd').onclick=e=>{AU.on=!AU.on;try{localStorage.setItem('bd-snd',AU.on?'1':'0')}catch{}e.target.textContent=AU.on?'🔊':'🔇';if(AU.on)snd('hit');try{window.mbgmSync&&mbgmSync()}catch{}};ov.querySelector('#dbl-x').onclick=quit;
   const ag=ov.querySelector('#dbl-again');if(ag)ag.onclick=()=>{quit();start(cfg.tutorial?{...cfg,tutorial:false}:cfg)};
   // 搖桿：常駐顯示，按下時移到手指位置
   const loc=e=>ROT?{x:e.clientY,y:(G.vw||innerWidth)-e.clientX}:{x:e.clientX,y:e.clientY};
