@@ -531,7 +531,7 @@ let wSel=null,whoSel=null,recSel=null,edTop=0,meSel=null,mePick=0;
 function renderLedgerTop(){
   const s=S();if(!s)return;
   const acct=s.account||'';
-  const RL=[['📅','時間','每週一・A 場 17:00–19:00・B 場 18:00–20:00'],['👥','誰打','17–18 固定四人（白詹芽畢）・18–20 季租五人＋臨打'],['💰','場地費','17–18 每小時 350・18–20 每小時 450'],['🙋','人數',`18–20 每天最多 ${CAP} 人（含季租），額滿候補`],['💬','報名','LINE 群組先講先贏（看訊息時間）'],['🪙','費用',`季租一次繳清・臨打每次 ${FEE}，可預繳、可先欠`],['🤝','讓名額','季租不來可讓給一位臨打，那位免付（提前 3 天說）'],['🏸','結餘','由管帳的人保管（先確保不虧損），帶入下一季當買球費']];
+  const RL=[['📅','時間','每週一 17:00–20:00'],['📍','地址','40342 臺中市西區昇平里民生路 491 號'],['🏸','場地','共兩面：一面 17–19、一面 18–20。17–18 固定四人（白詹芽畢），18–20 季租五人＋臨打'],['👥','人數',`18–20 每天最多 ${CAP} 人（含季租），LINE 群組先講先贏（看訊息時間），額滿候補`],['💰','費用',`季租一次繳清；臨打每次 ${FEE}，可預繳、可先欠。季租不來可把名額讓給一位臨打，那位免付`]];
   $('#lrules').innerHTML=`<div class="rules"><h2>規則</h2>${RL.map(([i,k,v])=>`<div class="rl"><span class="ri">${i}</span><div><b>${k}</b><p>${esc(v)}</p></div></div>`).join('')}</div>`;
   $('#lacct').innerHTML=acct?`<span>匯款</span><b>${esc(acct)}</b><button id="lcopy">複製</button>`:'';$('#lacct').hidden=!acct;
   const cb=$('#lcopy');if(cb)cb.onclick=async()=>{const num=(acct.match(/[\d-]{6,}/)||[acct])[0];try{await navigator.clipboard.writeText(num);cb.textContent='已複製'}catch{cb.textContent=num}setTimeout(()=>cb.textContent='複製',1800)};
