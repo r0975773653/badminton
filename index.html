@@ -193,6 +193,7 @@ button.sm{min-height:36px;padding:6px 12px;font-size:14px}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
 label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
 input,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink)}
+[hidden]{display:none!important}
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
@@ -453,9 +454,9 @@ function editForm(s,i){
     <input type="hidden" id="f-ow" value="${esc((w.owe||[]).join(' '))}">
     <label>每個人這週怎麼付</label><div id="f-rows" class="frows"></div>
     <label for="f-tp">本週預付或還款（例：全+3）</label><input id="f-tp" value="${esc(w.topup||'')}">
-    <div class="btns" style="margin-top:8px"><button class="sm" id="f-auto">自動計算金額與存放</button></div>
+    <div class="btns" style="margin-top:8px" hidden><button class="sm" id="f-auto">自動計算金額與存放</button></div>
     <div id="f-calc" class="note"></div>
-    <div class="g2">
+    <div class="g2" hidden>
       <div><label for="f-cash">臨打收入</label><input id="f-cash" type="number" inputmode="numeric" value="${esc(w.cash||'')}"></div>
       <div><label for="f-bal">週末存放</label><input id="f-bal" value="${esc(balStr(w.bal))}" placeholder="全3 丹1"></div>
     </div>
@@ -463,8 +464,8 @@ function editForm(s,i){
       <div><label for="f-tubes">買球桶數</label><input id="f-tubes" type="number" inputmode="numeric" value="${esc(w.tubes||'')}"></div>
       <div><label for="f-balls">買球金額</label><input id="f-balls" type="number" inputmode="numeric" value="${esc(w.balls||'')}"></div>
       <div><label for="f-bdate">哪天買（記在這週）</label><input id="f-bdate" type="date" value="${esc(w.bdate||'')}"></div>
-      <div><label for="f-hb">加租18前(半時)</label><input id="f-hb" type="number" inputmode="numeric" value="${esc(w.hb||'')}"></div>
-      <div><label for="f-ha">加租18後(半時)</label><input id="f-ha" type="number" inputmode="numeric" value="${esc(w.ha||'')}"></div>
+      <div hidden><label for="f-hb">加租18前(半時)</label><input id="f-hb" type="number" inputmode="numeric" value="${esc(w.hb||'')}"></div>
+      <div hidden><label for="f-ha">加租18後(半時)</label><input id="f-ha" type="number" inputmode="numeric" value="${esc(w.ha||'')}"></div>
     </div>
     <label for="f-extra">臨時加租費</label><input id="f-extra" type="number" inputmode="numeric" value="${esc(w.extra||'')}">
     <label for="f-note">備註</label><input id="f-note" value="${esc(w.note||'')}">
@@ -497,7 +498,7 @@ function autoCalc(){
   if(w.tubes&&!+$('#f-balls').value)$('#f-balls').value=w.tubes*TUBE;
   const ex=(+$('#f-hb').value||0)*BEFORE+(+$('#f-ha').value||0)*AFTER;
   if(ex)$('#f-extra').value=ex;
-  $('#f-calc').textContent=lines.join('、')||'沒有臨打';
+  $('#f-calc').textContent=(lines.join('、')||'沒有臨打')+(cash?`｜臨打收入 ${fmt(cash)}`:'');
   warnNames(w);
 }
 function known(s){const k=new Set((s.members||[]).map(m=>m.n));Object.keys(s.startBal||{}).forEach(n=>k.add(n));
@@ -583,7 +584,7 @@ function renderWeeks(){
   $('#wdots').innerHTML=s.weeks.map((w,i)=>{const [,m,d]=w.date.split('-');return `<button data-wk="${i}" class="${w.date<=t?'done':''} ${i===wSel?'on':''}">${hasData(w)&&needCheck(s,i)?'<em>!</em>':''}<small>${+m}/</small>${+d}</button>`}).join('');
   $('#weeks').innerHTML=wSel==null||(edTop&&editing===wSel)?'':weekCard(s,s.weeks[wSel],wSel,nextIdx);
   $('#wdots').onclick=e=>{const b=e.target.closest('[data-wk]');if(!b)return;const k=+b.dataset.wk;if(editing!==null&&!edTop){editing=null;draft=null}wSel=wSel===k?null:k;renderWeeks()};
-  if(editing!==null){if(!edTop)$('#dweeks').open=true;$('#f-auto').onclick=autoCalc;$('#f-cancel').onclick=()=>{editing=null;draft=null;edTop=0;renderWeeks()};
+  if(editing!==null){if(!edTop)$('#dweeks').open=true;$('#f-auto').onclick=autoCalc;$('#f-tp').oninput=autoCalc;$('#f-tubes').oninput=()=>{$('#f-balls').value='';autoCalc()};$('#f-cancel').onclick=()=>{editing=null;draft=null;edTop=0;renderWeeks()};
     $('#f-pick').onclick=e=>{const mk=e.target.closest('[data-mk]');if(mk){const n=mk.dataset.mk,lv=names($('#f-lv').value),j=lv.indexOf(n);if(j<0)lv.push(n);else lv.splice(j,1);$('#f-lv').value=lv.join(' ');renderRows();autoCalc();return}const bt=e.target.closest('[data-pk]');if(!bt)return;const n=bt.dataset.pk,pl=names($('#f-pl').value),i=pl.indexOf(n);if(i<0)pl.push(n);else pl.splice(i,1);$('#f-pl').value=pl.join(' ');renderRows();autoCalc()};
     $('#f-save').onclick=saveWeek;$('#f-pl').oninput=()=>{renderRows();warnNames(readForm())};
     howD={...((draft&&draft.how)||{})};renderRows();$('#f-rows').onclick=e=>{const bt=e.target.closest('[data-how]');if(!bt)return;howD[bt.dataset.p]=bt.dataset.how;renderRows();autoCalc()};$('#f-tubes').oninput=e=>{$('#f-balls').value=(+e.target.value||0)*TUBE||''}}
