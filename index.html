@@ -248,7 +248,7 @@ ul.rules{padding-left:20px;margin:0}ul.rules li{margin:4px 0}
 /* 帳本柔和配色 */
 #t-ledger{--lg-bg:light-dark(#f4f6f4,#0f1311);--lg-card:light-dark(#ffffff,#171c19);--lg-line:light-dark(#e6eae7,#252b28);--t-m:light-dark(#e4ebf8,#1e2a40);--c-m:light-dark(#3a5fa8,#9db6ec);--t-p:light-dark(#dff1e6,#173326);--c-p:light-dark(#1f7a4d,#7fd3a3);--t-o:light-dark(#fbe4e2,#3a1d1c);--c-o:light-dark(#b9443e,#f0a19c);--t-z:light-dark(#eef0f2,#22272b);--c-z:light-dark(#7b8591,#9aa4ae)}
 body:has(#t-ledger:not([hidden])){background:var(--bg)}
-#t-ledger .lsum{background:linear-gradient(160deg,#245e47,#2f7558);box-shadow:0 6px 18px rgba(20,60,40,.12)}
+#t-ledger .lsum{background:linear-gradient(160deg,#245e47,#2f7558);box-shadow:0 6px 18px rgba(20,60,40,.12)}#t-ledger .lsum.past{background:linear-gradient(160deg,#3b4656,#556274);box-shadow:0 6px 18px rgba(30,40,55,.14)}
 #t-ledger .me,#t-ledger .rules{background:var(--lg-card);border:1px solid var(--lg-line);box-shadow:0 1px 2px rgba(0,0,0,.03)}
 #t-ledger .me .pick button,#t-ledger .wdots button{box-shadow:none;font-weight:800}
 #t-ledger .me .pick .m{background:var(--t-m);color:var(--c-m)}#t-ledger .me .pick .p{background:var(--t-p);color:var(--c-p)}#t-ledger .me .pick .o{background:var(--t-o);color:var(--c-o)}#t-ledger .me .pick .z{background:var(--t-z);color:var(--c-z)}
@@ -617,6 +617,7 @@ function attendance(s){
 
 function renderSettle(){
   const s=S();if(!s)return;const t=totals(s);
+  $('.lsum').classList.toggle('past',(s.weeks[s.weeks.length-1]||{}).date<today());
   $('#kpi').innerHTML=`<span>${esc(s.id)} ${(s.weeks[s.weeks.length-1]||{}).date<today()?'結餘・已帶入下一季':'盈餘・季末結算後帶入下一季'}</span><b>${fmt(t.net)}</b><small>收入 ${fmt(t.inc)}・支出 ${fmt(t.out)}</small>`;
   const keep=+$('#keep').value||0,n=(s.members||[]).length||1,rest=t.net-keep,each=Math.floor(Math.max(0,rest)/n);
   $('#split').innerHTML=`本季結餘 <b>${fmt(t.net)}</b> 全部帶入 <b>${esc(nextId(s.id))}</b>，先用在買球等支出`;
