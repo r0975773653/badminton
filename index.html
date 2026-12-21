@@ -28,7 +28,7 @@ header>.wrap{position:relative}
 
 .brand h1{font-size:24px;font-weight:900;letter-spacing:3px;line-height:1.1;background:linear-gradient(180deg,#fff 30%,#ffe9a8);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(0,20,90,.45))}
 .brand small{display:block;font-size:10px;letter-spacing:1.5px;font-weight:800;color:rgba(255,255,255,.7);margin-top:2px}
-.maplink{color:#1a73e8;font-weight:700;text-decoration:underline;text-underline-offset:3px}.seabar{display:flex;align-items:center;gap:10px;margin:2px 0 12px}.seabar span{font-weight:800;color:var(--sub,#5b6472);font-size:14px}
+.maplink{color:#1a73e8;font-weight:700;text-decoration:underline;text-underline-offset:3px}.payok{display:flex;flex-direction:column;gap:2px;margin:4px 2px 0;font-size:13px;font-weight:700}.payok .pk{color:#1a9e5c}.payok .pw{color:#e5484d}.seabar{display:flex;align-items:center;gap:10px;margin:2px 0 12px}.seabar span{font-weight:800;color:var(--sub,#5b6472);font-size:14px}
 .seabar select{flex:none;border:1.5px solid var(--line,#dde2ea);background:var(--card,#fff);color:var(--ink);border-radius:999px;padding:6px 14px;min-height:40px;font-weight:800}
 .big{font-size:36px;font-weight:800;line-height:1.05;margin:12px 0 2px}
 .court{margin-top:12px;position:relative}
@@ -424,7 +424,25 @@ const S=()=>seasons[cur];
 const names=s=>String(s||'').split(/[\s,，、]+/).filter(Boolean);
 const parseBal=s=>{const o={};for(const m of String(s||'').matchAll(/([^\s\d,，、+\-]+)\s*(-?\d+)/g))o[m[1]]=+m[2];return o};
 const balStr=o=>Object.entries(o||{}).map(([k,v])=>k+v).join(' ');
-function payName(raw){let n=String(raw).replace(/^(還|付|給|繳|交)+/,'').replace(/(給了?|付了?|繳了?|交了?|還了?|預繳|元|塊)+$/,'').trim();if(!n)return raw;const s=(typeof seasons!=='undefined'&&seasons[cur])||{},known=new Set(),full={};for(const m of s.members||[]){known.add(m.n);if(m.full)full[m.full.toLowerCase()]=m.n}for(const[k,v]of Object.entries(s.fulls||{})){known.add(k);full[String(v).toLowerCase()]=k}for(const x of Object.values(seasons||{}))for(const w of x.weeks||[])for(const q of w.players||[])known.add(q);if(known.has(n))return n;const f=full[n.toLowerCase()];if(f)return f;const t=n.replace(/^(小|老|阿)/,'');if(t&&known.has(t))return t;return n}const parsePay=s=>{const o={};for(const m of String(s||'').matchAll(/([^\s\d,，、+]+)\s*(\d+)/g)){const k=payName(m[1]);o[k]=(o[k]||0)+ +m[2]}return o};
+function payName(raw){let n=String(raw).replace(/^(還|付|給|繳|交)+/,'').replace(/(給了?|付了?|繳了?|交了?|還了?|預繳|元|塊)+$/,'').trim();if(!n)return raw;const s=(typeof seasons!=='undefined'&&seasons[cur])||{},known=new Set(),full={};for(const m of s.members||[]){known.add(m.n);if(m.full)full[m.full.toLowerCase()]=m.n}for(const[k,v]of Object.entries(s.fulls||{})){known.add(k);full[String(v).toLowerCase()]=k}for(const x of Object.values(seasons||{}))for(const w of x.weeks||[])for(const q of w.players||[])known.add(q);if(known.has(n))return n;const f=full[n.toLowerCase()];if(f)return f;const t=n.replace(/^(小|老|阿)/,'');if(t&&known.has(t))return t;return n}function payParse(str){const o={},warn=[],un=[];
+  let t=String(str||'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/NT\$?|\$|＄/gi,' ');
+  const toks=[...t.matchAll(/(\d{1,3}(?:,\d{3})+(?!\d)|\d+)|(各)|([^\s\d,，、+＋:：=;；。/\\()（）各]+)/g)].map(m=>m[1]?{n:+m[1].replace(/,/g,'')}:m[2]?{each:1}:{w:m[3]});
+  let pend=[],num=null;
+  const add=(k,v)=>{const n=payName(k);o[n]=(o[n]||0)+v;if(!payKnown(n))un.push(n)};
+  for(const x of toks){
+    if(x.w!==undefined){const w=x.w.replace(/^(還|付|給|繳|交)+/,'').replace(/(給了?|付了?|繳了?|交了?|還了?|預繳|元|塊)+$/,'');if(!w)continue;
+      const parts=(w.length>1&&!payKnown(payName(w))&&[...w].every(c=>payKnown(c)))?[...w]:[w];if(num!==null&&!pend.length&&parts.length===1){add(w,num);num=null}else pend.push(...parts)}
+    else if(x.each){pend.each=1}
+    else{if(pend.length){if(pend.length>1&&!pend.each){for(const q of pend.slice(0,-1))warn.push(`「${q}」沒寫金額`);add(pend[pend.length-1],x.n)}else for(const q of pend)add(q,x.n);pend=[]}
+      else if(num!==null)warn.push(`「${num}」前面沒有名字`),num=x.n;else num=x.n}}
+  for(const q of pend)warn.push(`「${q}」沒寫金額`);if(num!==null)warn.push(`「${num}」前面沒有名字`);
+  for(const n of [...new Set(un)])warn.push(`認不出「${n}」（不在名單，也不是這週臨打）`);
+  const soft=[];for(const[k,v]of Object.entries(o))if(v%50)soft.push(`${k} ${v} 不是 50 的倍數，確認一下`);
+  return{o,warn,soft}}
+function payKnown(n){const s=(typeof seasons!=='undefined'&&seasons[cur])||{};if((s.members||[]).some(m=>m.n===n)||(s.fulls||{})[n])return true;
+  for(const x of Object.values(seasons||{}))for(const w of x.weeks||[])if((w.players||[]).includes(n))return true;
+  const f=document.getElementById('f-pl');return !!(f&&names(f.value).includes(n))}
+const parsePay=s=>payParse(s).o;
 function payInit(w){if(w.paid)return Object.entries(w.paid).map(([k,v])=>k+' '+v).join(' ');const tp=parseTop(w.topup),o={};for(const p of w.players||[]){const k=(w.how||{})[p];if(k==='cash'||k==='xfer'||(!k&&w.cash&&!(w.cover||[]).includes(p)&&!(w.owe||[]).includes(p)))o[p]=FEE}for(const k in tp)o[k]=(o[k]||0)+tp[k]*FEE;return w.date&&(w.players||[]).length||w.topup?Object.entries(o).map(([k,v])=>k+' '+v).join(' '):''}
 const parseTop=s=>{const o={};for(const m of String(s||'').matchAll(/([^\s\d,，、+]+)\s*\+\s*(\d+)/g))o[m[1]]=(o[m[1]]||0)+ +m[2];return o};
 const md=d=>{const [,m,dd]=d.split('-');return +m+'/'+ +dd};
@@ -476,7 +494,7 @@ function editForm(s,i){
     </div>
     <input type="hidden" id="f-ow" value="${esc((w.owe||[]).join(' '))}">
     <label>每個人這週怎麼付</label><div id="f-rows" class="frows"></div>
-    <label for="f-pay">本週金流（誰給你多少，例：全 1000 丹 250）</label><input id="f-pay" value="${esc(payInit(w))}" placeholder="沒人給錢就空白"><input type="hidden" id="f-tp" value="${esc(w.topup||'')}">
+    <label for="f-pay">本週金流（誰給你多少，例：全 1000 丹 250）</label><input id="f-pay" value="${esc(payInit(w))}" placeholder="沒人給錢就空白"><div id="f-payok" class="payok"></div><input type="hidden" id="f-tp" value="${esc(w.topup||'')}">
     <div class="btns" style="margin-top:8px" hidden><button class="sm" id="f-auto">自動計算金額與存放</button></div>
     <div id="f-calc" class="note"></div>
     <div class="g2" hidden>
@@ -613,7 +631,7 @@ function renderWeeks(){
   $('#wdots').classList.toggle('past',(s.weeks[s.weeks.length-1]||{}).date<t);$('#wdots').innerHTML=s.weeks.map((w,i)=>{const [,m,d]=w.date.split('-');return `<button data-wk="${i}" class="${w.date<=t?'done':''} ${i===wSel?'on':''}">${hasData(w)&&needCheck(s,i)?'<em>!</em>':''}<small>${+m}/</small>${+d}</button>`}).join('');
   $('#weeks').innerHTML=wSel==null||(edTop&&editing===wSel)?'':weekCard(s,s.weeks[wSel],wSel,nextIdx);
   $('#wdots').onclick=e=>{const b=e.target.closest('[data-wk]');if(!b)return;const k=+b.dataset.wk;if(editing!==null&&!edTop){editing=null;draft=null}wSel=wSel===k?null:k;renderWeeks()};
-  if(editing!==null){if(!edTop)$('#dweeks').open=true;$('#f-auto').onclick=autoCalc;$('#f-pay').oninput=()=>{renderRows();autoCalc()};const addNew=()=>{const nn=names($('#f-new').value);if(!nn.length)return;const pl=names($('#f-pl').value);for(const n of nn)if(!pl.includes(n))pl.push(n);$('#f-pl').value=pl.join(' ');$('#f-new').value='';renderRows();autoCalc()};$('#f-newgo').onclick=addNew;$('#f-new').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addNew()}};$('#f-tubes').oninput=()=>{$('#f-balls').value='';autoCalc()};$('#f-cancel').onclick=()=>{editing=null;draft=null;edTop=0;renderWeeks()};
+  if(editing!==null){if(!edTop)$('#dweeks').open=true;$('#f-auto').onclick=autoCalc;const payChk=()=>{const r=payParse($('#f-pay').value),el=$('#f-payok');if(!el)return;const ok=Object.entries(r.o).map(([k,v])=>`${esc(k)} ${fmt(v)}`).join('・');el.innerHTML=(ok?`<span class="pk">✓ 看懂：${ok}</span>`:'')+r.warn.concat(r.soft).map(x=>`<span class="pw">⚠ ${esc(x)}</span>`).join('')};payChk();$('#f-pay').oninput=()=>{renderRows();autoCalc();payChk()};const addNew=()=>{const nn=names($('#f-new').value);if(!nn.length)return;const pl=names($('#f-pl').value);for(const n of nn)if(!pl.includes(n))pl.push(n);$('#f-pl').value=pl.join(' ');$('#f-new').value='';renderRows();autoCalc()};$('#f-newgo').onclick=addNew;$('#f-new').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addNew()}};$('#f-tubes').oninput=()=>{$('#f-balls').value='';autoCalc()};$('#f-cancel').onclick=()=>{editing=null;draft=null;edTop=0;renderWeeks()};
     $('#f-lvpick').onclick=e=>{const mk=e.target.closest('[data-mk]');if(mk){const n=mk.dataset.mk,lv=names($('#f-lv').value),j=lv.indexOf(n);if(j<0)lv.push(n);else lv.splice(j,1);$('#f-lv').value=lv.join(' ');renderRows();autoCalc()}};$('#f-pick').onclick=e=>{const bt=e.target.closest('[data-pk]');if(!bt)return;const n=bt.dataset.pk,pl=names($('#f-pl').value),i=pl.indexOf(n);if(i<0)pl.push(n);else pl.splice(i,1);$('#f-pl').value=pl.join(' ');renderRows();autoCalc()};
     $('#f-save').onclick=saveWeek;$('#f-pl').oninput=()=>{renderRows();warnNames(readForm())};
     howD={...((draft&&draft.how)||{})};renderRows();$('#f-rows').onclick=e=>{const bt=e.target.closest('[data-how]');if(!bt)return;howD[bt.dataset.p]=bt.dataset.how;renderRows();autoCalc()};$('#f-tubes').oninput=e=>{$('#f-balls').value=(+e.target.value||0)*TUBE||''}}
@@ -621,6 +639,7 @@ function renderWeeks(){
 function addDays(d,n){const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')}
 
 async function saveWeek(){
+  {const pr=payParse(($('#f-pay')||{}).value);if(pr.warn.length){$('#f-warn').textContent='本週金流有看不懂的地方，改好再存：'+pr.warn.join('、');return}}
   const s=structuredClone(S()),w=readForm();
   const hc=w.hb*BEFORE+w.ha*AFTER;
   if((w.players.length||w.topup)&&!w.cash&&!w.cover.length&&!Object.keys(w.bal).length){$('#f-warn').textContent='有臨打但收入是 0，請先按自動計算或填金額';return}
