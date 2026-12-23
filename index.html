@@ -188,6 +188,7 @@ background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/
 .tile{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:120px;font-size:22px;font-weight:900;border-radius:16px;background:var(--bg);border:2px solid var(--main);color:var(--ink)}.tile i{font-style:normal;font-size:40px;line-height:1.2}.tile small{font-size:12px;font-weight:600;color:var(--mute)}
 @media(prefers-reduced-motion:no-preference){.gpick:not([hidden]) .tile{animation:pop .22s ease-out both}.gpick .tile+.tile{animation-delay:.05s}}@keyframes pop{0%{transform:scale(.85);opacity:0}100%{transform:scale(1);opacity:1}}
 section{display:none}section.on{display:block}
+html{overscroll-behavior-x:none}@media(prefers-reduced-motion:no-preference){section.sw-l{animation:swl .22s ease-out}section.sw-r{animation:swr .22s ease-out}}@keyframes swl{from{transform:translateX(40%);opacity:0}}@keyframes swr{from{transform:translateX(-40%);opacity:0}}
 h2{font-size:18px;margin:22px 0 10px}
 .card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:10px}
 .wk{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:10px;align-items:start}
@@ -419,6 +420,15 @@ if(window.BD_SITE&&!(matchMedia('(display-mode: fullscreen), (display-mode: stan
 function route(){let t=tabs.includes(location.hash.slice(1))?location.hash.slice(1):(document.body.dataset.guest?'play':'ledger');document.body.dataset.tab=t;if(route.done)scrollTo(0,0);route.done=1;
   for(const x of tabs){$('#t-'+x).classList.toggle('on',x===t);document.querySelector(`nav a[data-t=${x}]`).classList.toggle('on',x===t)}if(t==='players')setTimeout(()=>{try{renderGroup()}catch{}},0)}
 addEventListener('hashchange',route);route();
+{ // 手機左右滑換版面（順序同底部導覽列）；浮層、比賽畫面、輸入框、可橫捲表格、螢幕邊緣（系統返回手勢）不觸發
+  const order=[...document.querySelectorAll('nav a[data-t]')].map(a=>a.dataset.t);let s0=null;
+  const blocked=el=>{for(;el&&el!==document.body;el=el.parentElement){if(el.matches('input,select,textarea'))return true;const c=getComputedStyle(el);if(c.position==='fixed'||(/auto|scroll/.test(c.overflowX)&&el.scrollWidth>el.clientWidth+1))return true}return false};
+  addEventListener('touchstart',e=>{s0=null;const t=e.touches[0];if(e.touches.length>1||document.body.dataset.guest||t.clientX<24||t.clientX>innerWidth-24||(window.visualViewport&&visualViewport.scale>1.05)||document.querySelector('#dbl')||blocked(e.target))return;s0={x:t.clientX,y:t.clientY,t:e.timeStamp}},{passive:true});
+  addEventListener('touchcancel',()=>{s0=null},{passive:true});
+  addEventListener('touchend',e=>{const a=s0;s0=null;if(!a)return;const t=e.changedTouches[0],dx=t.clientX-a.x,dy=t.clientY-a.y;if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.8||e.timeStamp-a.t>700)return;
+    const n=order[order.indexOf(document.body.dataset.tab)+(dx<0?1:-1)];if(!n)return;
+    const el=$('#t-'+n),c=dx<0?'sw-l':'sw-r';el.classList.add(c);setTimeout(()=>el.classList.remove(c),400);location.hash=n},{passive:true});
+}
 
 const S=()=>seasons[cur];
 const names=s=>String(s||'').split(/[\s,，、]+/).filter(Boolean);
