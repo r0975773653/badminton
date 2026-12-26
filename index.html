@@ -284,8 +284,8 @@ body:has(#t-ledger:not([hidden])){background:var(--bg)}
 #t-ledger .who td{border-top-color:var(--lg-line)}
 
 /* ===== 夜場美術層（2026-12-26）：球場光線與球路。只管外觀；整段刪掉即回舊版。
-   主圖位置：把 --hero-img 換成 url("fx/hero.webp")，圖會鋪在盈餘卡底層，字與球路線仍在上面。 ===== */
-:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--hero-img:none;
+   主圖：fx/hero.webp（Gemini 產），換圖改 .lsky 的 background。 ===== */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;
   --bg:#07120f;--ink:#eaf4ef;--mute:#9db3aa;--sub:#9db3aa;--line:#21352e;--card:#0e1d18;--main:#4fdca6;--acc:#ff8f86;--ok:#4fdca6;--warn:#ffd66b;--gold:#ffd66b;--court:#0f5c40;--on:#04150f}
 html{background:var(--bg)}
 body,body:has(#t-ledger:not([hidden])){background:transparent}
@@ -328,12 +328,11 @@ input,textarea,.sel{background:#0a1713;border-color:#2b443b}input::placeholder,t
 
 /* 帳本：低彩度，久看不累 */
 #t-ledger{--lg-card:rgba(14,29,24,.94);--lg-line:#21352e;--t-m:#1c2c4b;--c-m:#a9c3f7;--t-p:#143a2a;--c-p:#86dcb1;--t-o:#451f1e;--c-o:#ffaaa3;--t-z:#1c2824;--c-z:#a3b2ab}
-#t-ledger .lsum,#t-ledger .lsum.past{overflow:hidden;isolation:isolate;border:1px solid rgba(169,245,214,.3);background:linear-gradient(180deg,#0c3a2a,#0a271d);box-shadow:0 14px 34px rgba(0,0,0,.42)}
-#t-ledger .lsum::before{content:"";position:absolute;inset:0 0 auto;height:190px;z-index:-2;background:var(--hero-img) center/cover no-repeat;-webkit-mask:linear-gradient(#000 60%,transparent);mask:linear-gradient(#000 60%,transparent)}
-.lsky{position:absolute;top:0;left:0;width:100%;height:190px;z-index:-1;pointer-events:none;-webkit-mask:linear-gradient(#000 72%,transparent);mask:linear-gradient(#000 72%,transparent)}
-.lsky .pulse{stroke-dasharray:26 600;stroke-dashoffset:26;animation:lpulse 5.5s cubic-bezier(.3,.1,.5,1) infinite}
-@keyframes lpulse{0%,30%{stroke-dashoffset:26}75%,100%{stroke-dashoffset:-420}}
-#kpi{min-height:128px}#kpi span,#kpi small{font-size:14px;opacity:1;color:#cfe6dc}#kpi span{display:block;padding-right:98px;min-height:34px}
+#t-ledger .lsum,#t-ledger .lsum.past{overflow:hidden;isolation:isolate;border:1px solid rgba(169,245,214,.3);background:linear-gradient(180deg,#0a2a20,#071b15);box-shadow:0 14px 34px rgba(0,0,0,.42)}
+.lsky{position:absolute;top:14px;right:-10px;width:218px;height:218px;z-index:-1;pointer-events:none;background:url(fx/hero.webp) center/contain no-repeat;mix-blend-mode:screen;-webkit-mask:linear-gradient(90deg,transparent 2%,#000 24%);mask:linear-gradient(90deg,transparent 2%,#000 24%)}
+.lsky .pulse{stroke-dasharray:70 900;stroke-dashoffset:70;animation:lpulse 5.5s cubic-bezier(.3,.1,.5,1) infinite}
+@keyframes lpulse{0%,30%{stroke-dashoffset:70}75%,100%{stroke-dashoffset:-420}}
+#kpi{min-height:146px}#kpi span,#kpi small{font-size:14px;opacity:1;color:#cfe6dc}#kpi span{display:block;padding-right:98px;min-height:34px}
 #kpi b{font-size:50px;letter-spacing:-.5px;line-height:1.1;font-variant-numeric:tabular-nums;text-shadow:0 2px 14px rgba(3,20,14,.8)}#kpi small{text-shadow:0 1px 8px rgba(3,20,14,.9)}
 .lsum select{background:rgba(4,22,16,.62);border:1px solid rgba(169,245,214,.35);min-height:40px}
 .lfx summary{min-height:32px;display:flex;align-items:center;gap:4px}
@@ -342,6 +341,7 @@ input,textarea,.sel{background:#0a1713;border-color:#2b443b}input::placeholder,t
 #t-ledger .lfx .flow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.lfx .flow>div{padding:12px 10px}.lfx .flow .ln>:last-child{white-space:nowrap;flex:none}
 /* 已結束的季：關燈 */
 #t-ledger .lsum.past{background:linear-gradient(180deg,#2a3238,#1b2126);border-color:#434e55}.lsum.past .lsky{filter:grayscale(1) brightness(.75)}.lsum.past .pulse{display:none}.lsum.past #kpi span,.lsum.past #kpi small{color:#ccd4d9}
+@media(max-width:359px){.lsky{opacity:.6;right:-28px}}
 #t-ledger .me,#t-ledger .rules{border-color:var(--lg-line);box-shadow:none}
 #t-ledger #weeks .card{background:#0a1713}
 #t-ledger .me .pick button,#t-ledger .wdots button{border:1.5px solid transparent;overflow:visible;position:relative}
@@ -437,7 +437,7 @@ input,textarea,.sel{background:#0a1713;border-color:#2b443b}input::placeholder,t
     <div id="cards"></div>
   </section>
   <section id="t-ledger">
-    <div class="lsum"><svg class="lsky" viewBox="0 0 360 190" preserveAspectRatio="xMaxYMin slice" aria-hidden="true"><defs><linearGradient id="lb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6fff4" stop-opacity=".34"/><stop offset="1" stop-color="#e6fff4" stop-opacity="0"/></linearGradient><linearGradient id="lt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffd66b" stop-opacity="0"/><stop offset=".45" stop-color="#ffd66b" stop-opacity=".55"/><stop offset="1" stop-color="#ffe9ae"/></linearGradient><radialGradient id="lf"><stop offset="0" stop-color="#5fe3b0" stop-opacity=".42"/><stop offset="1" stop-color="#5fe3b0" stop-opacity="0"/></radialGradient></defs><path d="M176 -8L92 190H214ZM262 -8L236 190H372Z" fill="url(#lb)"/><g transform="translate(60 20) scale(.86)"><ellipse cx="262" cy="150" rx="150" ry="52" fill="url(#lf)"/><g fill="none" stroke="#c9ffe8" stroke-opacity=".5" stroke-width="1.4"><path d="M196 106H328L392 190H132ZM262 106V190M186 119H338M156 158H368M206 106L152 190M318 106L372 190"/></g><path d="M168 138V110H356V138" fill="none" stroke="#eafff6" stroke-opacity=".55" stroke-width="1.6"/><path d="M168 116H356M168 122H356M168 128H356M168 134H356" stroke="#eafff6" stroke-opacity=".16"/></g><path id="larc" d="M150 150C178 46 268 30 318 88" fill="none" stroke="url(#lt)" stroke-width="2.4" stroke-linecap="round"/><path class="pulse" d="M150 150C178 46 268 30 318 88" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><g transform="translate(322 94) rotate(-42)"><path d="M-9 -20Q0 -24 9 -20L4 -4H-4Z" fill="#f4fbf8" stroke="#0b3d27" stroke-width="1"/><path d="M-4 -21L-2 -4M0 -22V-4M4 -21L2 -4M-7 -13H7" stroke="#8aa89b" stroke-width=".8" fill="none"/><path d="M-4.5 -4H4.5V0A4.5 4.5 0 0 1 -4.5 0Z" fill="#ffc531" stroke="#0b3d27" stroke-width="1"/></g></svg><select id="season" aria-label="季別"></select><div id="kpi"></div><details class="lfx"><summary>收支明細</summary><div id="lflow"></div></details><div id="lacct"></div></div>
+    <div class="lsum"><svg class="lsky" viewBox="0 0 1000 1000" aria-hidden="true"><path class="pulse" d="M318 490C345 380 430 290 575 258" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/></svg><select id="season" aria-label="季別"></select><div id="kpi"></div><details class="lfx"><summary>收支明細</summary><div id="lflow"></div></details><div id="lacct"></div></div>
     <div id="lrec"></div>
     <div id="lnow" hidden></div>
     <div class="cmd" hidden><input id="cmd" aria-label="快速記帳" placeholder="本週：臨打 全 丹、請假 芽、存放 全+3"><button class="pri" id="cmdgo">帶入</button></div>
