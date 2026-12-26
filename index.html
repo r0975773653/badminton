@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>羽球爭霸</title><link rel="icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="羽球爭霸"><meta name="theme-color" content="#0b1a2c">
+<title>羽球爭霸</title><link rel="icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="羽球爭霸"><meta name="theme-color" content="#0b3527">
 <meta name="claude:search" content="遊戲化的週一羽球團 App：可以玩俯視角的羽球雙打賽，自己控制一人，隊友與對手由電腦操控，每位球員有移動、接球範圍、球速、落點、深度、穩定度、跑位等能力值，跑錯位撞到隊友會讓隊友暫時變弱。另有勝場排行、球員卡等級徽章，帳本頁記臨打、請假、存放與季末結算。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&family=Yuji+Boku&display=swap" rel="stylesheet">
@@ -282,6 +282,96 @@ body:has(#t-ledger:not([hidden])){background:var(--bg)}
 #t-ledger .wkc .chip{background:var(--t-z);border-color:transparent}#t-ledger .wkc .chip.m{background:var(--t-m);color:var(--c-m)}
 #t-ledger .ri{background:var(--t-p)}
 #t-ledger .who td{border-top-color:var(--lg-line)}
+
+/* ===== 夜場美術層（2026-12-26）：球場光線與球路。只管外觀；整段刪掉即回舊版。
+   主圖：fx/hero.webp（Gemini 產），換圖改 .lsky 的 background。 ===== */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;
+  --bg:#07120f;--ink:#eaf4ef;--mute:#9db3aa;--sub:#9db3aa;--line:#21352e;--card:#0e1d18;--main:#4fdca6;--acc:#ff8f86;--ok:#4fdca6;--warn:#ffd66b;--gold:#ffd66b;--court:#0f5c40;--on:#04150f}
+html{background:var(--bg)}
+body,body:has(#t-ledger:not([hidden])){background:transparent}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(70% 38% at 12% 0,rgba(190,255,226,.10),transparent 70%),radial-gradient(70% 38% at 88% 0,rgba(190,255,226,.10),transparent 70%),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23a9f5d6' stroke-opacity='.13' vector-effect='non-scaling-stroke'%3E%3Cpath d='M130 0H270L420 300H-20ZM200 0V300M112 36H288M62 136H338M144 0L22 300M256 0L378 300'/%3E%3C/g%3E%3C/svg%3E") bottom/100% 46vh no-repeat,
+  linear-gradient(180deg,#0a1a16,#07120f 45%,#081a14)}
+
+/* 頂部：夜場球場 */
+header{background:linear-gradient(180deg,#0b3527,#0d4a35 70%,#0a3a2a);border-bottom:1px solid rgba(169,245,214,.28);box-shadow:0 6px 22px rgba(0,0,0,.45)}
+header::before{opacity:.75}
+header::after{content:"";position:absolute;inset:0;pointer-events:none;background:conic-gradient(from 150deg at 18% -30%,transparent 0 6deg,rgba(225,255,242,.16) 14deg,transparent 30deg),conic-gradient(from 170deg at 86% -30%,transparent 0 6deg,rgba(225,255,242,.14) 16deg,transparent 34deg)}
+header>.wrap{z-index:1}
+.brand .logo{width:46px;height:46px}.brand h1{letter-spacing:2px}
+.brand small{font-size:14px;letter-spacing:0;font-weight:600;color:#c4ded3;white-space:nowrap}
+.hmq{font-size:14px;width:108px!important;background:rgba(3,16,12,.55);border:1px solid rgba(169,245,214,.22);min-height:36px}
+@media(max-width:359px){.hmq{width:58px!important}.brand{gap:7px}.brand .logo{width:38px;height:38px}}
+
+/* 底部導覽 */
+nav{background:rgba(8,22,17,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid rgba(169,245,214,.18);box-shadow:0 -8px 24px rgba(0,0,0,.4)}
+nav a{font-size:14px}
+nav a i{filter:none;opacity:1;display:grid;place-items:center;height:26px}nav a i svg{width:25px;height:25px;display:block}
+nav a.on i{transform:none}nav a.on:not(.navc)::before{content:"";position:absolute;top:-1px;width:44px;height:3px;border-radius:0 0 3px 3px;background:var(--main)}nav a{position:relative}
+nav a.navc i{height:62px;background:radial-gradient(circle at 35% 28%,#3fc68e,#14704c 62%,#0b4a32);border-color:#081611;box-shadow:0 0 0 1.5px rgba(169,245,214,.55),0 8px 20px rgba(0,0,0,.5)}
+nav a.navc i svg{width:36px;height:36px}nav a.navc.on i{transform:none;box-shadow:0 0 0 2px var(--gold),0 0 22px rgba(255,214,107,.35)}nav a.navc.on{color:var(--gold)}
+
+/* 共用元件 */
+button.pri{color:var(--on)}button{background:#1b2f28}
+.card,.pc{border:1px solid var(--line)}
+input,textarea,.sel{background:#0a1713;border-color:#2b443b}input::placeholder,textarea::placeholder{color:#8ea59b;opacity:1}
+.note,.gt th,.gb,.gsel,.payok,.cnote,.badge,.ttl,.sr,.kpi span,.date small,.amt small,.tile small,#shop .pr{font-size:14px}
+.badge{color:var(--ink)!important}
+.cnote{background:rgba(125,165,235,.10)}.maplink{color:#8fc0ff}
+.msg{background:#33290c}
+.gsel{background:#12291f;color:#9df0cd;border-color:#2f5a48}
+.rwtop span,.gt .sb i{background:#1d302a}
+#adm{font-size:14px!important;opacity:1!important;color:var(--mute)}
+.sheet{background:rgba(2,8,6,.72)}.sheet-in{border-top:1px solid rgba(169,245,214,.3);box-shadow:0 -12px 40px rgba(0,0,0,.6);background:linear-gradient(180deg,#0f2a20,#0a1713 260px)}
+#ce-p{background:radial-gradient(circle at 50% 30%,#2c8a66,#0c2c20 72%);box-shadow:0 0 0 2px rgba(169,245,214,.35)}
+
+/* 帳本：低彩度，久看不累 */
+#t-ledger{--lg-card:rgba(14,29,24,.94);--lg-line:#21352e;--t-m:#1c2c4b;--c-m:#a9c3f7;--t-p:#143a2a;--c-p:#86dcb1;--t-o:#451f1e;--c-o:#ffaaa3;--t-z:#1c2824;--c-z:#a3b2ab}
+#t-ledger .lsum,#t-ledger .lsum.past{overflow:hidden;isolation:isolate;border:1px solid rgba(169,245,214,.3);background:linear-gradient(180deg,#0a2a20,#071b15);box-shadow:0 14px 34px rgba(0,0,0,.42)}
+.lsky{position:absolute;top:14px;right:-10px;width:218px;height:218px;z-index:-1;pointer-events:none;background:url(fx/hero.webp) center/contain no-repeat;mix-blend-mode:screen;-webkit-mask:linear-gradient(90deg,transparent 2%,#000 24%);mask:linear-gradient(90deg,transparent 2%,#000 24%)}
+.lsky .pulse{stroke-dasharray:70 900;stroke-dashoffset:70;animation:lpulse 5.5s cubic-bezier(.3,.1,.5,1) infinite}
+@keyframes lpulse{0%,30%{stroke-dashoffset:70}75%,100%{stroke-dashoffset:-420}}
+#kpi{min-height:146px}#kpi span,#kpi small{font-size:14px;opacity:1;color:#cfe6dc}#kpi span{display:block;padding-right:98px;min-height:34px}
+#kpi b{font-size:50px;letter-spacing:-.5px;line-height:1.1;font-variant-numeric:tabular-nums;text-shadow:0 2px 14px rgba(3,20,14,.8)}#kpi small{text-shadow:0 1px 8px rgba(3,20,14,.9)}
+.lsum select{background:rgba(4,22,16,.62);border:1px solid rgba(169,245,214,.35);min-height:40px}
+.lfx summary{min-height:32px;display:flex;align-items:center;gap:4px}
+.lfx .flow>div{background:rgba(3,18,13,.5);border:1px solid rgba(169,245,214,.12)}.lfx .cnote{background:rgba(3,18,13,.5)}
+#lflow .cnote,#lflow .note{color:#cfe6dc}
+#t-ledger .lfx .flow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.lfx .flow>div{padding:12px 10px}.lfx .flow .ln>:last-child{white-space:nowrap;flex:none}
+/* 已結束的季：關燈 */
+#t-ledger .lsum.past{background:linear-gradient(180deg,#2a3238,#1b2126);border-color:#434e55}.lsum.past .lsky{filter:grayscale(1) brightness(.75)}.lsum.past .pulse{display:none}.lsum.past #kpi span,.lsum.past #kpi small{color:#ccd4d9}
+@media(max-width:359px){.lsky{opacity:.6;right:-28px}}
+#t-ledger .me,#t-ledger .rules{border-color:var(--lg-line);box-shadow:none}
+#t-ledger #weeks .card{background:#0a1713}
+#t-ledger .me .pick button,#t-ledger .wdots button{border:1.5px solid transparent;overflow:visible;position:relative}
+#t-ledger .me .pick .m{border-color:#3c5689}#t-ledger .me .pick .p{border-color:#2f7d5b}#t-ledger .me .pick .o{border-color:#a34a45}#t-ledger .me .pick .z{border-color:#33433c}
+#t-ledger .me .pick button.on,#t-ledger .wdots button.on{color:var(--on);box-shadow:0 0 0 3px rgba(255,214,107,.55)}
+#t-ledger .wdots button{border-color:#4a5a53;border-style:dashed}#t-ledger .wdots button.done{border:1.5px solid #2f7d5b}
+#t-ledger .wdots.past button.done{background:#262d32;color:#b4bec5;border-color:#475159}#t-ledger .wdots.past button.on{background:#b4bec5;color:#14191c}
+#t-ledger .wdots em{background:var(--gold);color:#241a00;font-size:14px}
+.wdots button,.me .pick button{width:54px;height:54px}.wdots button small,.me .pick button small{font-size:14px;opacity:1}.wdots button{font-size:16px;letter-spacing:-.5px}
+.me .lg{font-size:14px;gap:14px}#wsum,.me h2 .note{font-size:14px}
+.io span,.io small,.wk .chk,.wkc .chk,.wkc .chip small{font-size:14px}.wkc .chip small,.wkc .chk,.now .wait{color:#ffb98a}
+#t-ledger .wkc .chip.m{border-color:#3c5689}
+#t-ledger #recgo{background:linear-gradient(180deg,#5fe3b0,#2fae7f);color:var(--on);box-shadow:0 8px 20px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.5)}#t-ledger #recgo b{background:var(--on);color:#7ff0c4}
+.fpick button.on,.frows button.on{background:#4fdca6;border-color:#4fdca6;color:var(--on)}.fpick .mem.on{background:#2b5cae;border-color:#6f9be6;color:#fff}.fpick .mem.off{border-color:#53665e;color:#9db3aa}
+.frows button{font-size:14px;padding:2px 3px}.frows .fr{grid-template-columns:44px 1fr}.payok .pk{color:#86dcb1}.payok .pw{color:#ffaaa3}
+.next{outline:1.5px solid rgba(255,214,107,.6)}
+.rl b{font-size:15px}.rl p{font-size:15px}#t-ledger .ri{background:#12332a;border:1px solid #24503f}
+
+/* 比賽 */
+.card.game{border:0;background:none;padding:0}.csel{margin:0 0 14px;border:1px solid rgba(169,245,214,.25);box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.cs-tag,.cs-g,.cs-grid button,.cs-grid button span,.cs-pt,.cs-slots button{font-size:14px}.cs-grid i{font-size:14px;line-height:1.3}
+.seat.me{background:rgba(79,220,166,.08)}#lb-in .sel{min-width:0}
+
+/* 球員 */
+.grp{margin:-16px -16px 14px}.grp::after{content:"";position:absolute;inset:auto 0 0;height:34px;background:linear-gradient(transparent,var(--bg))}
+.card.pc[data-char]{grid-template-columns:72px minmax(0,1fr);gap:14px;background:linear-gradient(100deg,rgba(20,72,52,.75),rgba(14,29,24,.94) 46%)}
+.pc .av{width:72px;height:72px;background:radial-gradient(circle at 50% 25%,#2f8f6b,#0b2a1f 75%);color:var(--ink);box-shadow:0 0 0 2px rgba(169,245,214,.35),0 6px 14px rgba(0,0,0,.4)}
+.pc>div>div:first-child>b{font-size:22px;line-height:1.2}
+#gradecard .gt,#gradecard .gt td,#gradecard .gt b,#gradecard .gt .note{font-size:14px}.gb{white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.lsky .pulse{display:none}#t-ledger #recgo::after,.csel::before,.cs-side img,.cs-q,.lsum *{animation:none!important}}
 </style>
 </head>
 <body>
@@ -294,7 +384,7 @@ body:has(#t-ledger:not([hidden])){background:var(--bg)}
   <button class="cs-mq hmq" id="hbgm" aria-label="背景音樂 陳橋兵變 - Alan Chen（點一下開關）"><span><i>♪ 陳橋兵變 - Alan Chen</i><i>♪ 陳橋兵變 - Alan Chen</i></span></button>
 </div></header>
 <nav><div class="wrap">
-  <a href="#ledger" data-t="ledger"><i>💰</i>帳本</a><a href="#play" data-t="play" class="navc"><i>🏸</i>比賽</a><a href="#players" data-t="players"><i>👥</i>球員</a>
+  <a href="#ledger" data-t="ledger"><i><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3Z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg></i>帳本</a><a href="#play" data-t="play" class="navc"><i><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5Q12 1.5 19 4.5L15 16H9Z"/><path d="M9.5 3.5L11 16M14.5 3.5L13 16M7 10h10"/><path d="M9 16h6v2.5a3 3 0 0 1-6 0Z" fill="#ffd66b" stroke="#ffd66b"/></svg></i>比賽</a><a href="#players" data-t="players"><i><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.800a3.5 3.5 0 0 1 0 6.400M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg></i>球員</a>
 </div></nav>
 <main class="wrap">
   <div id="status" class="msg" hidden></div>
@@ -347,7 +437,7 @@ body:has(#t-ledger:not([hidden])){background:var(--bg)}
     <div id="cards"></div>
   </section>
   <section id="t-ledger">
-    <div class="lsum"><select id="season" aria-label="季別"></select><div id="kpi"></div><details class="lfx"><summary>收支明細</summary><div id="lflow"></div></details><div id="lacct"></div></div>
+    <div class="lsum"><svg class="lsky" viewBox="0 0 1000 1000" aria-hidden="true"><path class="pulse" d="M318 490C345 380 430 290 575 258" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/></svg><select id="season" aria-label="季別"></select><div id="kpi"></div><details class="lfx"><summary>收支明細</summary><div id="lflow"></div></details><div id="lacct"></div></div>
     <div id="lrec"></div>
     <div id="lnow" hidden></div>
     <div class="cmd" hidden><input id="cmd" aria-label="快速記帳" placeholder="本週：臨打 全 丹、請假 芽、存放 全+3"><button class="pri" id="cmdgo">帶入</button></div>
@@ -1023,27 +1113,27 @@ function renderGroup(){const cv=$('#grp');if(!cv||!window.Doubles)return;const n
   const H=Math.round(W*0.56),U=H/0.92;cv.width=W*dpr;cv.height=H*dpr;const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
   let sd=7;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
   // 天空＋太陽光暈
-  let g=c.createLinearGradient(0,0,0,H*0.7);g.addColorStop(0,'#2f6fd6');g.addColorStop(0.55,'#8fcaff');g.addColorStop(1,'#ffe4b8');c.fillStyle=g;c.fillRect(0,0,W,H);
-  const sx=W/2,sy=H*0.3;g=c.createRadialGradient(sx,sy,0,sx,sy,W*0.6);g.addColorStop(0,'rgba(255,248,220,.95)');g.addColorStop(0.25,'rgba(255,236,190,.5)');g.addColorStop(1,'rgba(255,236,190,0)');c.fillStyle=g;c.fillRect(0,0,W,H);
-  // 光束
-  c.save();c.globalCompositeOperation='lighter';for(let k=0;k<9;k++){const a=-Math.PI*0.95+k*Math.PI*0.11+rn()*0.05,w=0.025+rn()*0.03;c.fillStyle=`rgba(255,245,215,${0.05+rn()*0.06})`;c.beginPath();c.moveTo(sx,sy);c.lineTo(sx+Math.cos(a-w)*W*1.2,sy+Math.sin(a-w)*W*1.2);c.lineTo(sx+Math.cos(a+w)*W*1.2,sy+Math.sin(a+w)*W*1.2);c.fill()}c.restore();
+  let g=c.createLinearGradient(0,0,0,H*0.7);g.addColorStop(0,'#061a1a');g.addColorStop(0.55,'#0d3f38');g.addColorStop(1,'#1f7a5e');c.fillStyle=g;c.fillRect(0,0,W,H);
+  const sx=W/2,sy=H*0.3;g=c.createRadialGradient(sx,sy,0,sx,sy,W*0.6);g.addColorStop(0,'rgba(215,255,238,.5)');g.addColorStop(0.25,'rgba(150,240,205,.26)');g.addColorStop(1,'rgba(150,240,205,0)');c.fillStyle=g;c.fillRect(0,0,W,H);
+  // 兩側投射燈光束
+  c.save();c.globalCompositeOperation='lighter';for(const [lx,dir] of [[0.06,1],[0.94,-1]])for(let k=0;k<4;k++){const x0=W*lx,y0=-H*0.04,x1=x0+dir*W*(0.1+k*0.2),w=W*0.07;g=c.createLinearGradient(x0,y0,x1,H*0.8);g.addColorStop(0,'rgba(225,255,242,.3)');g.addColorStop(1,'rgba(225,255,242,0)');c.fillStyle=g;c.beginPath();c.moveTo(x0-3,y0);c.lineTo(x0+3,y0);c.lineTo(x1+w,H*0.8);c.lineTo(x1-w,H*0.8);c.fill()}c.restore();
   // 雲
   const cloud=(x,y,s,al)=>{c.fillStyle=`rgba(255,255,255,${al})`;for(let k=0;k<7;k++){c.beginPath();c.ellipse(x+(k-3)*s*0.45+rn()*s*0.2,y-Math.sin(k/6*Math.PI)*s*0.35+rn()*s*0.1,s*(0.35+rn()*0.2),s*(0.25+rn()*0.12),0,0,7);c.fill()}};
-  [[0.12,0.12,W*0.16,.85],[0.85,0.08,W*0.2,.8],[0.55,0.2,W*0.12,.55],[0.25,0.32,W*0.14,.6],[0.92,0.3,W*0.15,.65],[0.05,0.45,W*0.18,.5]].forEach(([x,y,s,a])=>cloud(W*x,H*y,s,a));
+  [[0.12,0.12,W*0.16,.03],[0.85,0.08,W*0.2,.03],[0.25,0.32,W*0.14,.03],[0.92,0.3,W*0.15,.03]].forEach(([x,y,s,a])=>cloud(W*x,H*y,s,a));
   // 遠山（兩層）
   const ridge=(base,amp,col,seed)=>{sd=seed;c.fillStyle=col;c.beginPath();c.moveTo(0,H);let y=base;for(let x=0;x<=W;x+=W/14){y=base-amp*(0.3+rn()*(x<W*0.3||x>W*0.7?1:0.35));c.lineTo(x,y)}c.lineTo(W,H);c.fill()};
-  ridge(H*0.52,H*0.18,'rgba(120,150,190,.55)',11);ridge(H*0.6,H*0.22,'rgba(84,104,140,.75)',23);
+  ridge(H*0.52,H*0.18,'rgba(18,64,56,.7)',11);ridge(H*0.6,H*0.22,'rgba(8,38,33,.85)',23);
   // 前景岩台＋球場
-  const top=H*0.6;g=c.createLinearGradient(0,top,0,H);g.addColorStop(0,'#6b5a4a');g.addColorStop(1,'#3a2f27');c.fillStyle=g;
+  const top=H*0.6;g=c.createLinearGradient(0,top,0,H);g.addColorStop(0,'#123028');g.addColorStop(1,'#07120f');c.fillStyle=g;
   c.beginPath();c.moveTo(-10,H);c.lineTo(-10,top+H*0.1);c.lineTo(W*0.12,top-H*0.02);c.lineTo(W*0.88,top-H*0.02);c.lineTo(W+10,top+H*0.12);c.lineTo(W+10,H);c.fill();
   c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=2;sd=5;for(let k=0;k<8;k++){const x=rn()*W;c.beginPath();c.moveTo(x,top+H*0.06);c.lineTo(x+(rn()-0.5)*30,H);c.stroke()}
-  g=c.createLinearGradient(0,top-H*0.02,0,top+H*0.12);g.addColorStop(0,'#3fbf72');g.addColorStop(1,'#1d8a52');c.fillStyle=g;
+  g=c.createLinearGradient(0,top-H*0.02,0,top+H*0.12);g.addColorStop(0,'#2fae7f');g.addColorStop(1,'#0f5c40');c.fillStyle=g;
   c.beginPath();c.moveTo(W*0.02,top+H*0.3);c.lineTo(W*0.16,top-H*0.02);c.lineTo(W*0.84,top-H*0.02);c.lineTo(W*0.98,top+H*0.3);c.closePath();c.fill();
   c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=1.5;c.beginPath();c.moveTo(W*0.05,top+H*0.27);c.lineTo(W*0.18,top);c.lineTo(W*0.82,top);c.lineTo(W*0.95,top+H*0.27);c.closePath();c.moveTo(W*0.5,top);c.lineTo(W*0.5,top+H*0.27);c.moveTo(W*0.13,top+H*0.09);c.lineTo(W*0.87,top+H*0.09);c.stroke();
   // 草叢
-  c.fillStyle='#2e9e5e';sd=9;for(let x=W*0.02;x<W*0.98;x+=4){const h=3+rn()*7;c.beginPath();c.moveTo(x,top+H*0.3);c.lineTo(x+2,top+H*0.3-h);c.lineTo(x+4,top+H*0.3);c.fill()}
+  c.fillStyle='#0c4a34';sd=9;for(let x=W*0.02;x<W*0.98;x+=4){const h=3+rn()*7;c.beginPath();c.moveTo(x,top+H*0.3);c.lineTo(x+2,top+H*0.3-h);c.lineTo(x+4,top+H*0.3);c.fill()}
   // 鳥
-  c.strokeStyle='rgba(40,50,70,.6)';c.lineWidth=1.3;[[0.7,0.14],[0.74,0.12],[0.78,0.155],[0.2,0.22],[0.24,0.2]].forEach(([x,y])=>{const X=W*x,Y=H*y;c.beginPath();c.moveTo(X-5,Y-2);c.quadraticCurveTo(X-2,Y-4,X,Y);c.quadraticCurveTo(X+2,Y-4,X+5,Y-2);c.stroke()});
+  c.strokeStyle='rgba(169,245,214,.35)';c.lineWidth=1.3;[[0.7,0.14],[0.74,0.12],[0.78,0.155],[0.2,0.22],[0.24,0.2]].forEach(([x,y])=>{const X=W*x,Y=H*y;c.beginPath();c.moveTo(X-5,Y-2);c.quadraticCurveTo(X-2,Y-4,X,Y);c.quadraticCurveTo(X+2,Y-4,X+5,Y-2);c.stroke()});
   // 標題
 
   if(!ns.length)return;
@@ -1055,7 +1145,7 @@ function renderGroup(){const cv=$('#grp');if(!cv||!window.Doubles)return;const n
   back.forEach((n,k)=>{const m=back.length,x=m===1?0.5:0.22+0.56*k/(m-1);spots.push({n,j:5,x:W*x,R:U*0.095,f:top+H*0.03})});
   for(const p of spots)p.y=p.f-p.R*0.95;
   spots.sort((a,b)=>a.f-b.f);
-  for(const p of spots)if(p.j===0){const hg=c.createRadialGradient(p.x,p.y,0,p.x,p.y,p.R*2.4);hg.addColorStop(0,'rgba(255,240,180,.75)');hg.addColorStop(1,'rgba(255,240,180,0)');c.fillStyle=hg;c.fillRect(p.x-p.R*3,p.y-p.R*3,p.R*6,p.R*6)}
+  for(const p of spots)if(p.j===0){const hg=c.createRadialGradient(p.x,p.y,0,p.x,p.y,p.R*2.4);hg.addColorStop(0,'rgba(255,224,140,.45)');hg.addColorStop(1,'rgba(255,240,180,0)');c.fillStyle=hg;c.fillRect(p.x-p.R*3,p.y-p.R*3,p.R*6,p.R*6)}
   for(const p of spots){
     c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(p.x,p.y+p.R*0.98,p.R*0.85,p.R*0.2,0,0,7);c.fill();
     const gl=(l=>l.gp?{...l,full:l.gp,arm:undefined}:l)(lookOf(p.n));c.save();c.shadowColor='rgba(255,255,255,.9)';c.shadowBlur=p.j===0?14:6;Doubles.paint(c,gl,p.x,p.y,p.R,{seed:p.x});c.restore();Doubles.paint(c,gl,p.x,p.y,p.R,{seed:p.x})}
