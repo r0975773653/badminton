@@ -570,7 +570,7 @@ function weekCard(s,w,i,nextIdx){
   if(editing===i)return editForm(s,i);
   const d=hasData(w);
   const chips=a=>(a||[]).map(n=>`<span class="chip">${esc(n)}</span>`).join('');
-  const played=d&&w.date<=today()&&((w.players||[]).length||+w.cash||(w.leave||[]).length),lv=w.leave||[],mem=played?(s.members||[]).map(m=>m.n).filter(n=>!lv.includes(n)):[],pl=w.players||[];
+  const played=d&&w.date<=today()&&((w.players||[]).length||+w.cash||w.held||(w.leave||[]).length),lv=w.leave||[],mem=played?(s.members||[]).map(m=>m.n).filter(n=>!lv.includes(n)):[],pl=w.players||[];
   const how=n=>{const k=(w.how||{})[n]||((w.cover||[]).includes(n)?'cover':(w.owe||[]).includes(n)?'owe':'');return k==='by'?((w.paidBy||{})[n]||'別人')+'付':(k==='cover'&&(w.coverBy||{})[n]?w.coverBy[n]+'讓':{cover:'被讓',owe:'先欠',pre:'扣預繳',xfer:'轉帳'}[k])||''};
   const exL=[];if(+w.balls)exL.push(`買球${w.tubes?' '+w.tubes+' 桶':''}${w.bdate&&w.bdate!==w.date?`（${md(w.bdate)} 買）`:''} ${nfmt(w.balls)}`);if(+w.extra)exL.push(`臨時加租 ${nfmt(w.extra)}`);
   const exp=(+w.balls||0)+(+w.extra||0);
