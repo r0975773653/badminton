@@ -1270,7 +1270,7 @@ const timer=setTimeout(()=>{if(!Object.keys(seasons).length)status('還在連線
     for(const d of snap.docs){const v=d.data();seasons[v.id||d.id]=structuredClone(v)}
     const ks=Object.keys(seasons).sort();
     if(!ks.length){if(!snap.metadata||!snap.metadata.fromCache){status('還沒有資料')}return}
-    if(!cur||!seasons[cur])cur=ks[ks.length-1];
+    if(!cur||!seasons[cur])cur=ks.filter(k=>((seasons[k].weeks||[])[0]||{}).date<=today()).pop()||ks[ks.length-1]; // 下一季先建好也不搶預設，開打那天才切過去
     status('');render(true);
   },e=>{clearTimeout(timer);status('讀取失敗：'+(e&&e.message||e))});
   db.collection('players').onSnapshot(snap=>{looks={};for(const d of snap.docs){const v=d.data();if(v&&v.n)looks[v.n]=v}renderCards();renderPick();drawCourt();renderLobby()},()=>{});
