@@ -302,6 +302,7 @@ header>.wrap{z-index:1}
 .brand .logo{width:46px;height:46px}.brand h1{letter-spacing:2px}
 .brand small{font-size:14px;letter-spacing:0;font-weight:600;color:#c4ded3;white-space:nowrap}
 .hmq{font-size:14px;width:108px!important;background:rgba(3,16,12,.55);border:1px solid rgba(169,245,214,.22);min-height:36px}
+@media(max-width:399px){.hmq{width:80px!important}}
 @media(max-width:359px){.hmq{width:58px!important}.brand{gap:7px}.brand .logo{width:38px;height:38px}}
 
 /* 底部導覽 */
@@ -413,9 +414,8 @@ input,textarea,.sel{background:#0a1713;border-color:#2b443b}input::placeholder,t
       <div class="btns"><button class="pri" id="rwshop" style="flex:1">🛒 商店</button><button id="rwbuy" style="display:none">🎁 100</button><button id="rwttl">換稱號</button></div>
     </div>
     <div class="card" id="lobby">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">好友連線</h2><span class="note" id="lb-st">最多 4 人，空位由電腦補</span></div>
-      <p class="note" style="margin:4px 0 8px">同房號＝同一場，空位電腦補</p>
-      <div class="btns" id="lb-in"><input id="lb-code" class="sel" maxlength="12" placeholder="房號，例如 1234" style="flex:1" autocomplete="off"><button id="lb-new">開新房</button><button class="pri" id="lb-join">加入</button></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">好友連線</h2><span class="note" id="lb-st">同房號＝同一場，空位電腦補</span></div>
+      <div class="btns" id="lb-in"><input id="lb-code" class="sel" maxlength="12" placeholder="房號" style="flex:1" autocomplete="off"><button id="lb-new">開新房</button><button class="pri" id="lb-join">加入</button></div>
       <div id="lb-room" hidden><div class="seats" id="lb-seats"></div><div class="btns"><button id="lb-leave">離開房間</button><button class="pri" id="lb-go" style="flex:1" hidden>開始連線對戰</button></div></div>
     </div>
     <h2>本季天梯</h2><p class="note" style="margin:-6px 0 8px">只算跟真人連線的比賽</p>
@@ -429,7 +429,7 @@ input,textarea,.sel{background:#0a1713;border-color:#2b443b}input::placeholder,t
       <div class="rost-row"><button class="rost-plus" id="rost-open" aria-label="新增球員">＋</button>
       <div class="rost-f" hidden><input id="rost-in" class="sel" maxlength="10" placeholder="暱稱" autocomplete="off"><button class="pri" id="rost-add">新增</button></div></div></div>
     <div class="card" id="gradecard"><h2 style="margin:0 0 4px">等級說明</h2>
-      <p class="note" style="margin:0 0 8px">台灣羽球推廣協會 1–18 級，比賽能力值由等級決定。在每張球員卡上直接選。</p>
+      <p class="note" style="margin:0 0 8px">台灣羽球推廣協會 1–18 級，比賽能力值由等級決定</p>
       <p class="note" id="gsum" hidden></p>
       <details class="lineup"><summary>分級對照表（1–18 級）</summary>
       <p class="note" style="margin:0 0 8px">長條依序：移動、接球範圍、球速、落點寬度、擊球深度、穩定度、跑位（滿分 10）</p>
@@ -594,7 +594,7 @@ function editForm(s,i){
     </div>
     <input type="hidden" id="f-ow" value="${esc((w.owe||[]).join(' '))}">
     <label>每個人這週怎麼付</label><div id="f-rows" class="frows"></div>
-    <label for="f-pay">本週金流（誰給你多少，例：全 1000 丹 250）</label><input id="f-pay" value="${esc(payInit(w))}" placeholder="沒人給錢就空白"><div id="f-payok" class="payok"></div><input type="hidden" id="f-tp" value="${esc(w.topup||'')}">
+    <label for="f-pay">本週金流（給的不是 250 才寫，例：全 1000）</label><input id="f-pay" value="${esc(payInit(w))}" placeholder="現金、轉帳自動算 250"><div id="f-payok" class="payok"></div><input type="hidden" id="f-tp" value="${esc(w.topup||'')}">
     <div class="btns" style="margin-top:8px" hidden><button class="sm" id="f-auto">自動計算金額與存放</button></div>
     <div id="f-calc" class="note"></div>
     <div class="g2" hidden>
@@ -1223,7 +1223,7 @@ function lbPeers(){if(!lb)return[];return lb.peers().filter(p=>p.kind==='viewer'
 function lbHost(){const a=lbPeers().sort((x,y)=>x.t-y.t||(x.peer<y.peer?-1:1));return a[0]}
 function lbSeats(){const seats=[null,null,null,null];for(const p of lbPeers().sort((x,y)=>x.t-y.t))if(p.seat>=0&&p.seat<4&&!seats[p.seat])seats[p.seat]=p;return seats}
 function renderLobby(){
-  $('#lb-in').style.display=lb?'none':'';$('#lb-room').hidden=!lb;if(!lb){$('#lb-st').textContent='最多 4 人，空位由電腦補';return}
+  $('#lb-in').style.display=lb?'none':'';$('#lb-room').hidden=!lb;if(!lb){$('#lb-st').textContent='同房號＝同一場，空位電腦補';return}
   const seats=lbSeats(),h=lbHost(),me=myPeer(),n=lbPeers().length;
   if(document.getElementById('dbl')){if(h&&h.peer!==me&&h.game&&+h.game.ep>lbEp&&Array.isArray(h.game.peers)){const i=h.game.peers.indexOf(me);if(i>=0){lbEp=+h.game.ep;lbStart(h.game,i,h.peer)}}return} // 比賽中不重畫大廳（每秒上百次更新會拖慢手機）
   const sk=JSON.stringify([seats.map(p=>p&&[p.peer,p.nick]),h&&h.peer,me,n]);if(sk===renderLobby._k&&!(h&&h.game&&+h.game.ep>lbEp))return;renderLobby._k=sk;
@@ -1270,7 +1270,7 @@ const timer=setTimeout(()=>{if(!Object.keys(seasons).length)status('還在連線
     for(const d of snap.docs){const v=d.data();seasons[v.id||d.id]=structuredClone(v)}
     const ks=Object.keys(seasons).sort();
     if(!ks.length){if(!snap.metadata||!snap.metadata.fromCache){status('還沒有資料')}return}
-    if(!cur||!seasons[cur])cur=ks[ks.length-1];
+    if(!cur||!seasons[cur])cur=ks.filter(k=>((seasons[k].weeks||[])[0]||{}).date<=today()).pop()||ks[ks.length-1]; // 下一季先建好也不搶預設，開打那天才切過去
     status('');render(true);
   },e=>{clearTimeout(timer);status('讀取失敗：'+(e&&e.message||e))});
   db.collection('players').onSnapshot(snap=>{looks={};for(const d of snap.docs){const v=d.data();if(v&&v.n)looks[v.n]=v}renderCards();renderPick();drawCourt();renderLobby()},()=>{});
